@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMULASI CAT TKK KOMPUTER – MICROSOFT OFFICE & ADMINISTRASI DIGITAL 2 - Persona Research & Consulting</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root { --gold: #D4AF37; --ivory: #FFFFF0; --black: #000000; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--ivory); color: var(--black); margin: 0; padding: 10px; line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; user-select: none; -webkit-user-select: none; }
+        .container { max-width: 900px; background: white; margin: auto; padding: 25px; border-radius: 10px; border-top: 8px solid var(--black); box-shadow: 0 4px 20px rgba(0,0,0,0.15); flex: 1; display: flex; flex-direction: column; }
+        .header { text-align: center; border-bottom: 3px double var(--gold); margin-bottom: 20px; padding-bottom: 15px; }
+        .header h2 { margin: 0; font-size: 1.4em; font-weight: 900; text-transform: uppercase; color: var(--black); letter-spacing: 1px; }
+        #login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--black); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+        .login-box { background: white; padding: 50px 60px; border-radius: 15px; text-align: center; border-top: 8px solid var(--gold); width: 95%; max-width: 750px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .login-box h2 { font-size: 1.8em; margin-bottom: 10px; white-space: nowrap; }
+        .login-box input { width: 100%; padding: 18px; margin: 25px 0; border: 2px solid #ddd; border-radius: 8px; font-size: 1.2em; text-align: center; font-weight: bold; }
+        .q-wrapper { display: none; width: 100%; }
+        .q-wrapper.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .q-text { color: #1a1a1a; font-weight: 600; font-size: 1.1em; margin-bottom: 20px; border-left: 5px solid var(--gold); padding-left: 15px; text-align: justify; }
+        .options { display: grid; gap: 10px; }
+        .options label { display: flex; align-items: center; padding: 15px; background: #f9f9f9; border: 1.5px solid #eee; border-radius: 10px; cursor: pointer; transition: 0.2s; }
+        .options label:hover { background: #fffcf0; border-color: var(--gold); }
+        .options input { margin-right: 15px; transform: scale(1.4); accent-color: var(--black); }
+        .nav-footer { margin-top: 40px; padding-top: 20px; border-top: 2px solid #eee; }
+        .nav-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-bottom: 20px; }
+        .nav-grid button { padding: 8px 0; border: 1px solid #ddd; background: white; cursor: pointer; border-radius: 5px; }
+        .nav-grid button.done { background: var(--black); color: white; }
+        .nav-grid button.current { border: 2px solid var(--gold); font-weight: bold; }
+        .btn-action { background: var(--black); color: white; border: none; padding: 18px 40px; font-weight: bold; cursor: pointer; border-radius: 8px; text-transform: uppercase; transition: 0.3s; font-size: 1.1em; }
+        .btn-action:hover { background: var(--gold); }
+        #result-area { display: none; text-align: center; }
+        .score-val { font-size: 5em; font-weight: 900; color: var(--black); }
+        .rekap-table { width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 0.85em; text-align: left; }
+        .rekap-table th, .rekap-table td { border: 1px solid #ddd; padding: 12px; }
+        .status-benar { color: green; font-weight: bold; }
+        .status-salah { color: red; font-weight: bold; }
+        .page-footer { text-align: center; padding: 20px; font-size: 0.9em; color: var(--black); font-weight: bold; }
+    </style>
+</head>
+<body oncontextmenu="return false" oncopy="return false" oncut="return false" onkeydown="return (event.keyCode != 123)">
+
+<div id="login-overlay">
+    <div class="login-box">
+        <h2 style="margin:0;">PERSONA RESEARCH & CONSULTING</h2>
+        <h3 style="color: var(--gold); margin-top:10px; letter-spacing: 2px;">SIMULASI UJI KOMPUTER</h3>
+        <p style="font-size: 1.1em;">MICROSOFT OFFICE & ADMINISTRASI DIGITAL 2</p>
+        <input type="text" id="userNameInput" placeholder="MASUKKAN NAMA LENGKAP PESERTA..." autocomplete="off">
+        <button class="btn-action" onclick="startQuiz()">MULAI SIMULASI</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h2>PERSONA RESEARCH & CONSULTING</h2>
+        <small style="color: var(--gold); font-weight: bold; letter-spacing: 1px;">MICROSOFT OFFICE & ADMINISTRASI DIGITAL 2</small>
+    </div>
+
+    <form id="quizForm">
+        <div id="soalContainer"></div>
+        <div id="result-area">
+            <h3 id="displayUserName" style="color:var(--gold);"></h3>
+            <h2>SKOR AKHIR ANDA</h2>
+            <div class="score-val" id="scoreText">0</div>
+            <button type="button" class="btn-action" onclick="downloadPDF()">UNDUH HASIL (PDF)</button>
+            <div style="overflow-x: auto;">
+                <table class="rekap-table">
+                    <thead><tr><th>No</th><th>Analisis Situasi & Pembahasan Mendalam</th><th>Status</th></tr></thead>
+                    <tbody id="rekapBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+
+    <div class="nav-footer" id="navFooter">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+            <button class="btn-action" id="prevBtn" onclick="move(-1)" disabled>KEMBALI</button>
+            <button class="btn-action" id="nextBtn" onclick="move(1)">LANJUT</button>
+        </div>
+        <div class="nav-grid" id="gridNav"></div>
+    </div>
+</div>
+
+<footer class="page-footer">Persona Research & Consulting | Hotline: 0877 4251 5786</footer>
+
+<script>
+    let pesertaName = "";
+    
+    let questions = [
+        {
+            cat:'WORD',
+            level:'hard',
+            weight:5,
+            q:'Seorang operator administrasi sedang menyusun laporan evaluasi kegiatan menggunakan Microsoft Word yang nantinya akan diperiksa oleh beberapa bagian berbeda. Karena dokumen tersebut akan mengalami banyak revisi, operator diminta menggunakan fitur yang dapat menunjukkan setiap perubahan, penghapusan, maupun penambahan teks agar pemeriksa berikutnya dapat mengetahui bagian mana saja yang telah diedit. Fitur Microsoft Word yang paling tepat digunakan untuk kondisi tersebut adalah...',
+            o:[
+                'Mail Merge',
+                'Track Changes',
+                'Orientation',
+                'SmartArt'
+            ],
+            a:'b',
+            exp:'Track Changes digunakan untuk menampilkan revisi atau perubahan dokumen.'
+        },
+        {
+            cat:'EXCEL',
+            level:'hard',
+            weight:5,
+            q:'Dalam pengolahan data menggunakan Microsoft Excel, operator menemukan bahwa hasil penjumlahan pada tabel tidak muncul dengan benar meskipun rumus SUM telah digunakan. Setelah diperiksa lebih lanjut, ternyata beberapa data angka tersimpan dalam format teks karena kesalahan saat proses input. Kondisi tersebut paling berpengaruh terhadap fungsi...',
+            o:[
+                'SUM',
+                'FILTER',
+                'SORT',
+                'WRAP TEXT'
+            ],
+            a:'a',
+            exp:'Fungsi SUM tidak dapat menghitung normal apabila data angka tersimpan sebagai teks.'
+        },
+        {
+            cat:'POWERPOINT',
+            level:'hard',
+            weight:5,
+            q:'Pada saat presentasi evaluasi berlangsung di ruang rapat, operator ingin menampilkan pointer laser virtual untuk membantu peserta focus pada bagian tertentu di layar. Namun operator tetap ingin presentasi berjalan normal tanpa keluar dari tampilan slideshow. Fitur tersebut hanya dapat digunakan ketika PowerPoint berada pada mode...',
+            o:[
+                'Slide Sorter',
+                'Normal View',
+                'Slide Show',
+                'Reading View'
+            ],
+            a:'c',
+            exp:'Pointer laser virtual digunakan saat slideshow aktif.'
+        },
+        {
+            cat:'KOMPUTER',
+            level:'hard',
+            weight:5,
+            q:'Dalam sebuah ruangan operator, salah satu komputer tidak dapat terhubung ke internet, sementara komputer lain pada jaringan yang sama masih dapat digunakan dengan normal. Komputer tersebut tetap dapat menyala, membuka aplikasi Office, dan menjalankan program lain tanpa kendala. Perangkat yang paling mungkin mengalami gangguan adalah...',
+            o:[
+                'Monitor',
+                'RAM',
+                'LAN Adapter / Network Card',
+                'Keyboard'
+            ],
+            a:'c',
+            exp:'Gangguan koneksi pada satu komputer biasanya terkait LAN adapter atau network card.'
+        },
+        {
+            cat:'SHORTCUT',
+            level:'hard',
+            weight:5,
+            q:'Operator sedang mengetik laporan kegiatan yang cukup panjang dan ingin berpindah ke bagian awal dokumen secara cepat tanpa harus menggulir halaman menggunakan mouse. Karena waktu pengerjaan terbatas, operator memilih menggunakan shortcut keyboard. Shortcut yang paling tepat digunakan adalah...',
+            o:[
+                'Ctrl + End',
+                'Home',
+                'Ctrl + Home',
+                'Alt + Home'
+            ],
+            a:'c',
+            exp:'Ctrl + Home digunakan untuk menuju bagian awal dokumen.'
+        },
+        {
+            cat:'EXCEL',
+            level:'hard',
+            weight:5,
+            q:'Dalam pengolahan data penilaian menggunakan Microsoft Excel, operator ingin membuat sistem otomatis yang dapat menampilkan keterangan “LULUS” apabila nilai peserta berada di atas standar tertentu, dan “TIDAK LULUS” apabila berada di bawah standar. Fungsi yang paling tepat digunakan untuk membuat logika tersebut adalah...',
+            o:[
+                '=SUM()',
+                '=MAX()',
+                '=IF()',
+                '=AVERAGE()'
+            ],
+            a:'c',
+            exp:'IF digunakan untuk membuat logika berdasarkan kondisi tertentu.'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Dalam sistem komputer digital, seluruh data diproses menggunakan kombinasi dua angka dasar yang mewakili kondisi aktif dan tidak aktif. Bilangan biner dari angka desimal 15 adalah...',
+            o:[
+                '1110',
+                '1111',
+                '1011',
+                '1101'
+            ],
+            a:'b',
+            exp:'1111 = 8 + 4 + 2 + 1 = 15.'
+        },
+        {
+            cat:'WORD',
+            level:'hard',
+            weight:5,
+            q:'Operator menerima file laporan dari unit lain dengan format PDF melalui surat elektronik. Saat dibuka, isi dokumen dapat dibaca dengan baik tetapi tidak dapat diedit secara langsung seperti dokumen Word biasa. Hal tersebut menunjukkan bahwa format PDF umumnya digunakan untuk...',
+            o:[
+                'Pengolahan angka otomatis',
+                'Penyimpanan database',
+                'Pertukaran dokumen dengan format tetap',
+                'Pengolahan jaringan komputer'
+            ],
+            a:'c',
+            exp:'PDF digunakan agar tampilan dokumen tetap konsisten di berbagai perangkat.'
+        },
+        {
+            cat:'KOMPUTER',
+            level:'hard',
+            weight:5,
+            q:'Dalam penggunaan komputer kantor, operator diingatkan agar tidak sembarangan membuka file atau tautan mencurigakan yang dikirim melalui email tidak dikenal. Hal tersebut dilakukan untuk mencegah ancaman keamanan komputer berupa...',
+            o:[
+                'Overclock',
+                'Malware atau Virus',
+                'Fragmentasi',
+                'Driver Error'
+            ],
+            a:'b',
+            exp:'File mencurigakan dapat mengandung malware atau virus berbahaya.'
+        },
+        {
+            cat:'EXCEL',
+            level:'hard',
+            weight:5,
+            q:'Dalam pengolahan tabel menggunakan Microsoft Excel, operator ingin agar tulisan panjang dalam sebuah sel tetap terlihat seluruhnya tanpa harus memperlebar ukuran kolom. Operator juga ingin agar teks tidak melewati batas sel lain sehingga tampilan tabel tetap rapi dan mudah dibaca. Fitur yang paling tepat digunakan adalah...',
+            o:[
+                'Merge Cell',
+                'Wrap Text',
+                'Freeze Pane',
+                'Sort'
+            ],
+            a:'b',
+            exp:'Wrap Text digunakan agar teks otomatis turun ke bawah dalam satu sel.'
+        },
+        {
+            cat:'WORD',
+            level:'hard',
+            weight:5,
+            q:'Seorang operator sedang menyusun laporan kegiatan lapangan menggunakan Microsoft Word dengan jumlah halaman yang cukup banyak. Karena laporan akan dicetak dan dibagikan kepada beberapa bagian, operator diminta memastikan agar setiap halaman menampilkan identitas dokumen secara otomatis di bagian atas halaman. Bagian dokumen yang digunakan untuk menampilkan informasi tersebut adalah...',
+            o:[
+                'Footer',
+                'Margin',
+                'Header',
+                'Orientation'
+            ],
+            a:'c',
+            exp:'Header merupakan bagian atas halaman dokumen.'
+        },
+        {
+            cat:'EXCEL',
+            level:'hard',
+            weight:5,
+            q:'Dalam pengolahan data Microsoft Excel, operator ingin menampilkan hanya data peserta tertentu berdasarkan kategori wilayah atau status kelulusan tanpa menghapus data lainnya dari tabel utama. Fitur yang paling tepat digunakan untuk kondisi tersebut adalah...',
+            o:[
+                'Merge Cell',
+                'Wrap Text',
+                'Filter',
+                'Freeze Pane'
+            ],
+            a:'c',
+            exp:'Filter digunakan untuk menampilkan data sesuai kriteria tertentu.'
+        },
+        {
+            cat:'POWERPOINT',
+            level:'hard',
+            weight:5,
+            q:'Saat presentasi evaluasi berlangsung, operator ingin memperbesar tampilan materi agar peserta di bagian belakang ruangan tetap dapat membaca isi slide dengan jelas. Namun operator tidak ingin mengubah isi ataupun ukuran objek pada slide asli. Langkah yang paling tepat dilakukan adalah...',
+            o:[
+                'Menghapus background slide',
+                'Menggunakan fitur Zoom tampilan presentasi',
+                'Mengubah seluruh font menjadi Bold',
+                'Mengganti layout presentasi'
+            ],
+            a:'b',
+            exp:'Zoom digunakan untuk memperbesar tampilan tanpa mengubah isi asli slide.'
+        },
+        {
+            cat:'KOMPUTER',
+            level:'hard',
+            weight:5,
+            q:'Dalam penggunaan komputer kantor, operator diminta menyimpan seluruh data penting ke media penyimpanan tambahan agar data tetap aman apabila komputer utama mengalami kerusakan. Perangkat berikut yang termasuk media penyimpanan eksternal adalah...',
+            o:[
+                'RAM',
+                'Processor',
+                'Flashdisk',
+                'Motherboard'
+            ],
+            a:'c',
+            exp:'Flashdisk termasuk media penyimpanan eksternal portabel.'
+        },
+        {
+            cat:'SHORTCUT',
+            level:'hard',
+            weight:5,
+            q:'Operator sedang mengetik laporan panjang dan ingin mencari kata tertentu secara cepat tanpa membaca keseluruhan isi dokumen satu per satu. Karena waktu pengerjaan terbatas, operator menggunakan shortcut keyboard untuk membuka fitur pencarian. Shortcut yang paling tepat digunakan adalah...',
+            o:[
+                'Ctrl + H',
+                'Ctrl + F',
+                'Ctrl + N',
+                'Ctrl + P'
+            ],
+            a:'b',
+            exp:'Ctrl + F digunakan untuk membuka fitur pencarian (Find).'
+        },
+        {
+            cat:'EXCEL',
+            level:'hard',
+            weight:5,
+            q:'Dalam pengolahan data menggunakan Microsoft Excel, operator menemukan beberapa data ganda yang muncul akibat kesalahan saat proses input. Agar laporan menjadi lebih rapi dan akurat, operator ingin menghapus data yang sama secara otomatis. Fitur yang paling tepat digunakan adalah...',
+            o:[
+                'Remove Duplicates',
+                'Wrap Text',
+                'Conditional Formatting',
+                'Freeze Pane'
+            ],
+            a:'a',
+            exp:'Remove Duplicates digunakan untuk menghapus data yang sama/ganda.'
+        },
+        {
+            cat:'INTERNET',
+            level:'hard',
+            weight:5,
+            q:'Dalam sistem jaringan komputer, beberapa komputer dapat saling bertukar data karena terhubung melalui jaringan lokal di dalam satu gedung. Jenis jaringan komputer tersebut dikenal dengan istilah...',
+            o:[
+                'WAN',
+                'MAN',
+                'LAN',
+                'PAN'
+            ],
+            a:'c',
+            exp:'LAN (Local Area Network) digunakan pada area terbatas seperti kantor.'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Bilangan desimal dari angka biner 10010 adalah...',
+            o:[
+                '16',
+                '17',
+                '18',
+                '19'
+            ],
+            a:'c',
+            exp:'10010 = 16 + 2 = 18.'
+        },
+        {
+            cat:'WORD',
+            level:'hard',
+            weight:5,
+            q:'Operator sedang menginput laporan harian dan ingin mengganti satu kata tertentu yang muncul berulang kali pada seluruh dokumen tanpa harus mengeditnya satu per satu secara manual. Fitur Microsoft Word yang paling tepat digunakan adalah...',
+            o:[
+                'Replace',
+                'Find',
+                'Header',
+                'Zoom'
+            ],
+            a:'a',
+            exp:'Replace digunakan untuk mengganti kata secara otomatis.'
+        },
+        {
+            cat:'INTERNET',
+            level:'hard',
+            weight:5,
+            q:'Dalam penggunaan internet kantor, operator diminta menggunakan kata sandi yang kuat dan tidak membagikannya kepada orang lain. Langkah tersebut bertujuan utama untuk menjaga...',
+            o:[
+                'Kecepatan printer',
+                'Kapasitas monitor',
+                'Keamanan akun dan data',
+                'Tampilan desktop'
+            ],
+            a:'c',
+            exp:'Password yang kuat digunakan untuk menjaga keamanan akun dan data.'
+        },
+        {
+            cat:'WORD',
+            level:'hard',
+            weight:5,
+            q:'Seorang operator administrasi sedang menyusun dokumen laporan resmi menggunakan Microsoft Word. Karena dokumen akan diperiksa oleh pimpinan, operator diminta membuat daftar isi otomatis agar setiap judul dan nomor halaman dapat berubah secara otomatis ketika terjadi penambahan atau pengurangan halaman. Agar fitur tersebut dapat berjalan dengan benar, operator terlebih dahulu harus menggunakan...',
+            o:[
+                'Page Break',
+                'Styles Heading',
+                'Watermark',
+                'Track Changes'
+            ],
+            a:'b',
+            exp:'Daftar isi otomatis memerlukan penggunaan Heading Styles.'
+        },
+        {
+            cat:'EXCEL',
+            level:'hard',
+            weight:5,
+            q:'Dalam pengolahan data menggunakan Microsoft Excel, operator ingin menampilkan warna berbeda secara otomatis pada nilai yang berada di bawah standar tertentu agar lebih mudah dianalisis oleh pimpinan. Fitur yang paling tepat digunakan adalah...',
+            o:[
+                'Freeze Pane',
+                'Conditional Formatting',
+                'Wrap Text',
+                'Merge Cell'
+            ],
+            a:'b',
+            exp:'Conditional Formatting digunakan untuk memberi format otomatis berdasarkan kondisi.'
+        },
+        {
+            cat:'POWERPOINT',
+            level:'hard',
+            weight:5,
+            q:'Saat presentasi berlangsung, operator ingin memutar video dokumentasi kegiatan langsung dari dalam slide PowerPoint tanpa harus membuka aplikasi lain secara terpisah. Menu yang paling tepat digunakan untuk memasukkan video tersebut adalah...',
+            o:[
+                'Design',
+                'Review',
+                'Insert',
+                'References'
+            ],
+            a:'c',
+            exp:'Video dimasukkan melalui menu Insert.'
+        },
+        {
+            cat:'KOMPUTER',
+            level:'hard',
+            weight:5,
+            q:'Dalam sebuah ruangan operator, komputer mengalami penurunan performa secara signifikan setelah terlalu banyak aplikasi dijalankan bersamaan. Meskipun aplikasi masih dapat dibuka, perpindahan antarprogram terasa lambat dan sering tidak merespons. Komponen yang paling berpengaruh terhadap kondisi tersebut adalah...',
+            o:[
+                'RAM',
+                'Monitor',
+                'Printer',
+                'Scanner'
+            ],
+            a:'a',
+            exp:'RAM sangat memengaruhi kemampuan multitasking komputer.'
+        },
+        {
+            cat:'WORD',
+            level:'hard',
+            weight:5,
+            q:'Operator sedang mengetik laporan panjang dan ingin menyimpan dokumen menggunakan nama file baru tanpa menghapus file asli sebelumnya. Fitur yang paling tepat digunakan adalah...',
+            o:[
+                'Save',
+                'Save As',
+                'Export',
+                'Replace'
+            ],
+            a:'b',
+            exp:'Save As digunakan untuk menyimpan dokumen dengan nama baru.'
+        }
+,
+        {
+            cat:'EXCEL',
+            level:'hard',
+            weight:5,
+            q:'Dalam pengolahan data Excel, operator ingin menghitung jumlah peserta yang nilainya lebih dari 80 secara otomatis. Fungsi yang paling tepat digunakan adalah...',
+            o:[
+                '=COUNTIF()',
+                '=SUM()',
+                '=MAX()',
+                '=LEFT()'
+            ],
+            a:'a',
+            exp:'COUNTIF digunakan untuk menghitung data berdasarkan syarat tertentu.'
+        },
+        {
+            cat:'INTERNET',
+            level:'hard',
+            weight:5,
+            q:'Dalam sistem jaringan komputer, perangkat yang berfungsi menghubungkan beberapa jaringan berbeda serta menentukan jalur pengiriman data ke internet adalah...',
+            o:[
+                'Mouse',
+                'Router',
+                'Speaker',
+                'Webcam'
+            ],
+            a:'b',
+            exp:'Router berfungsi menghubungkan jaringan dan mengatur jalur data.'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Bilangan biner dari angka desimal 18 adalah...',
+            o:[
+                '10010',
+                '10001',
+                '10100',
+                '11000'
+            ],
+            a:'a',
+            exp:'10010 = 16 + 2 = 18.'
+        },
+        {
+            cat:'KOMPUTER',
+            level:'hard',
+            weight:5,
+            q:'Operator sedang menggunakan komputer kantor dan tiba-tiba layar berhenti merespons, namun lampu CPU masih menyala normal. Untuk mencoba menutup aplikasi yang tidak merespons tanpa langsung mematikan komputer, langkah yang paling tepat dilakukan terlebih dahulu adalah...',
+            o:[
+                'Mencabut kabel listrik',
+                'Menekan tombol reset',
+                'Membuka Task Manager',
+                'Mengganti monitor'
+            ],
+            a:'c',
+            exp:'Task Manager digunakan untuk menutup aplikasi yang hang/tidak merespons.'
+        },
+        {
+            cat:'INTERNET',
+            level:'hard',
+            weight:5,
+            q:'Dalam penggunaan internet kantor, operator diminta tidak menggunakan jaringan WiFi publik untuk mengakses data penting instansi karena jaringan tersebut lebih berisiko terhadap...',
+            o:[
+                'Kerusakan printer',
+                'Kehilangan sinyal monitor',
+                'Kebocoran data dan penyadapan',
+                'Penurunan kualitas speaker'
+            ],
+            a:'c',
+            exp:'WiFi publik memiliki risiko keamanan lebih tinggi terhadap pencurian data.'
+        },
+        {
+            cat:'WORD',
+            level:'hard',
+            weight:5,
+            q:'Seorang operator administrasi sedang menyusun laporan akhir kegiatan menggunakan Microsoft Word dengan jumlah halaman yang cukup banyak. Karena dokumen akan dicetak dalam bentuk resmi, operator diminta membuat nomor halaman berbeda antara halaman cover dan isi laporan utama. Fitur yang paling tepat digunakan untuk memisahkan pengaturan halaman tersebut adalah...',
+            o:[
+                'Line Spacing',
+                'Section Break',
+                'Wrap Text',
+                'Find and Replace'
+            ],
+            a:'b',
+            exp:'Section Break digunakan untuk memisahkan format antarbagian dokumen.'
+        },
+        {
+            cat:'EXCEL',
+            level:'hard',
+            weight:5,
+            q:'Dalam pengolahan data Microsoft Excel, operator ingin memastikan bahwa pengguna lain hanya dapat memasukkan angka tertentu pada kolom penilaian agar tidak terjadi kesalahan input data. Fitur yang paling tepat digunakan adalah...',
+            o:[
+                'Data Validation',
+                'Wrap Text',
+                'Sort',
+                'Merge Cell'
+            ],
+            a:'a',
+            exp:'Data Validation digunakan untuk membatasi jenis data yang dapat diinput.'
+        },
+        {
+            cat:'POWERPOINT',
+            level:'hard',
+            weight:5,
+            q:'Saat presentasi berlangsung, operator ingin menjalankan presentasi langsung dari slide yang sedang aktif tanpa memulai ulang dari slide pertama. Shortcut keyboard yang paling tepat digunakan adalah...',
+            o:[
+                'F1',
+                'Shift + F5',
+                'Ctrl + F5',
+                'Alt + F5'
+            ],
+            a:'b',
+            exp:'Shift + F5 digunakan untuk memulai slideshow dari slide aktif.'
+        },
+        {
+            cat:'KOMPUTER',
+            level:'hard',
+            weight:5,
+            q:'Dalam sebuah ruangan operator, komputer sering tiba-tiba mati sendiri ketika digunakan cukup lama, terutama saat menjalankan banyak aplikasi bersamaan. Setelah diperiksa, suhu pada bagian pemrosesan utama komputer meningkat terlalu tinggi. Komponen yang paling mungkin mengalami masalah adalah...',
+            o:[
+                'Processor Cooling System',
+                'Keyboard',
+                'Mouse Pad',
+                'Speaker'
+            ],
+            a:'a',
+            exp:'Pendingin processor yang bermasalah dapat menyebabkan overheating.'
+        },
+        {
+            cat:'SHORTCUT',
+            level:'hard',
+            weight:5,
+            q:'Operator sedang mengetik laporan dan ingin menggandakan satu baris teks ke bawah dengan cepat tanpa mengetik ulang secara manual. Langkah yang paling efektif dilakukan adalah...',
+            o:[
+                'Copy dan Paste',
+                'Save As',
+                'Print Preview',
+                'Zoom'
+            ],
+            a:'a',
+            exp:'Copy dan Paste digunakan untuk menggandakan teks dengan cepat.'
+        },
+        {
+            cat:'EXCEL',
+            level:'hard',
+            weight:5,
+            q:'Dalam pengolahan data Excel, operator ingin menampilkan hasil otomatis berupa: “MEMENUHI SYARAT” apabila nilai di atas 75 dan “TIDAK MEMENUHI SYARAT” apabila di bawahnya. Rumus yang paling tepat digunakan adalah...',
+            o:[
+                '=SUM()',
+                '=IF()',
+                '=MAX()',
+                '=COUNT()'
+            ],
+            a:'b',
+            exp:'IF digunakan untuk membuat keputusan berdasarkan kondisi tertentu.'
+        },
+        {
+            cat:'INTERNET',
+            level:'hard',
+            weight:5,
+            q:'Dalam sistem jaringan komputer kantor, setiap perangkat memiliki alamat khusus agar dapat dikenali saat saling bertukar data melalui jaringan. Alamat tersebut dikenal dengan istilah...',
+            o:[
+                'URL',
+                'Folder Path',
+                'IP Address',
+                'Username'
+            ],
+            a:'c',
+            exp:'IP Address digunakan sebagai alamat identitas perangkat dalam jaringan.'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Bilangan desimal dari angka biner 11100 adalah...',
+            o:[
+                '26',
+                '27',
+                '28',
+                '29'
+            ],
+            a:'c',
+            exp:'11100 = 16 + 8 + 4 = 28.'
+        },
+        {
+            cat:'INTERNET',
+            level:'hard',
+            weight:5,
+            q:'Operator menerima email dari alamat yang tidak dikenal dengan lampiran file yang meminta segera dibuka. Namun isi pesan terlihat mencurigakan dan menggunakan bahasa yang tidak biasa. Tindakan yang paling tepat dilakukan adalah...',
+            o:[
+                'Langsung membuka file lampiran',
+                'Menghapus atau melaporkan email tersebut',
+                'Mengirim ulang ke seluruh rekan kerja',
+                'Menonaktifkan antivirus'
+            ],
+            a:'b',
+            exp:'Email mencurigakan sebaiknya dihapus atau dilaporkan demi keamanan.'
+        },
+        {
+            cat:'WORD',
+            level:'hard',
+            weight:5,
+            q:'Dalam Microsoft Word, operator ingin membuat surat massal dengan isi utama yang sama tetapi memiliki nama dan alamat penerima berbeda secara otomatis. Fitur yang paling tepat digunakan adalah...',
+            o:[
+                'Mail Merge',
+                'Header',
+                'Find',
+                'Zoom'
+            ],
+            a:'a',
+            exp:'Mail Merge digunakan untuk membuat surat massal otomatis.'
+        },
+        {
+            cat:'WORD',
+            level:'hard',
+            weight:5,
+            q:'Seorang operator administrasi sedang menyusun laporan akhir kegiatan menggunakan Microsoft Word. Karena dokumen akan dicetak dalam jumlah banyak, operator diminta memastikan setiap halaman menampilkan nomor halaman secara otomatis tanpa perlu diketik satu per satu secara manual. Selain lebih cepat, cara tersebut juga mengurangi risiko kesalahan urutan halaman. Menu yang paling tepat digunakan untuk menambahkan nomor halaman adalah...',
+            o:[
+                'References',
+                'Review',
+                'Insert',
+                'Layout'
+            ],
+            a:'c',
+            exp:'Nomor halaman otomatis ditambahkan melalui menu Insert.'
+        },
+        {
+            cat:'EXCEL',
+            level:'hard',
+            weight:5,
+            q:'Dalam pengolahan data Microsoft Excel, operator menemukan bahwa beberapa angka pada tabel tidak dapat dihitung menggunakan rumus matematika. Setelah diperiksa, ternyata data tersebut memiliki tanda apostrof di depannya sehingga dianggap sebagai teks oleh sistem. Kondisi tersebut menunjukkan bahwa Microsoft Excel membedakan data berdasarkan...',
+            o:[
+                'Warna sel',
+                'Jenis format data',
+                'Ukuran kolom',
+                'Posisi kursor'
+            ],
+            a:'b',
+            exp:'Excel membedakan data berdasarkan format seperti teks atau angka.'
+        },
+        {
+            cat:'POWERPOINT',
+            level:'hard',
+            weight:5,
+            q:'Saat presentasi berlangsung di ruang rapat, operator ingin menampilkan slide berikutnya tanpa memperlihatkan tampilan desktop komputer kepada peserta. Karena itu, operator tetap harus menjalankan perpindahan slide di dalam mode presentasi penuh. Tombol keyboard yang paling tepat digunakan untuk berpindah slide adalah...',
+            o:[
+                'Esc',
+                'Enter',
+                'Delete',
+                'Backspace'
+            ],
+            a:'b',
+            exp:'Enter digunakan untuk menuju slide berikutnya saat slideshow aktif.'
+        },
+        {
+            cat:'KOMPUTER',
+            level:'hard',
+            weight:5,
+            q:'Dalam sebuah ruangan operator, komputer dapat menyala dengan normal tetapi tampilan layar tidak muncul sama sekali. Lampu indikator CPU masih aktif dan suara kipas komputer terdengar normal. Perangkat yang paling pertama perlu diperiksa adalah...',
+            o:[
+                'Monitor dan kabel display',
+                'Printer',
+                'Speaker',
+                'Scanner'
+            ],
+            a:'a',
+            exp:'Jika CPU menyala tetapi layar kosong, pemeriksaan awal dilakukan pada monitor dan kabel display.'
+        },
+        {
+            cat:'SHORTCUT',
+            level:'hard',
+            weight:5,
+            q:'Operator sedang mengerjakan laporan penting dan tidak sengaja menghapus beberapa paragraf. Karena perubahan tersebut baru saja terjadi, operator ingin segera mengembalikan isi dokumen tanpa mengetik ulang dari awal. Shortcut keyboard yang paling tepat digunakan adalah...',
+            o:[
+                'Ctrl + Y',
+                'Ctrl + P',
+                'Ctrl + Z',
+                'Ctrl + N'
+            ],
+            a:'c',
+            exp:'Ctrl + Z digunakan untuk Undo atau membatalkan tindakan terakhir.'
+        },
+        {
+            cat:'EXCEL',
+            level:'hard',
+            weight:5,
+            q:'Dalam pengolahan data Excel, operator ingin mengetahui jumlah peserta yang nilainya berada di bawah standar tertentu secara otomatis. Karena perhitungan harus berdasarkan syarat khusus, fungsi yang paling tepat digunakan adalah...',
+            o:[
+                '=COUNTIF()',
+                '=AVERAGE()',
+                '=SUM()',
+                '=RIGHT()'
+            ],
+            a:'a',
+            exp:'COUNTIF digunakan untuk menghitung data berdasarkan kondisi tertentu.'
+        },
+        {
+            cat:'INTERNET',
+            level:'hard',
+            weight:5,
+            q:'Dalam sistem jaringan komputer, operator dapat mengakses halaman website menggunakan alamat tertentu seperti www.contoh.com. Alamat unik halaman internet tersebut dikenal dengan istilah...',
+            o:[
+                'Driver',
+                'URL',
+                'Folder',
+                'Shortcut'
+            ],
+            a:'b',
+            exp:'URL merupakan alamat suatu halaman atau sumber di internet.'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Bilangan biner dari angka desimal 22 adalah...',
+            o:[
+                '10010',
+                '10110',
+                '11010',
+                '11100'
+            ],
+            a:'b',
+            exp:'10110 = 16 + 4 + 2 = 22.'
+        },
+        {
+            cat:'INTERNET',
+            level:'hard',
+            weight:5,
+            q:'Operator menerima file lampiran email dengan ukuran sangat kecil namun meminta pengguna menjalankan program tertentu setelah dibuka. Karena file berasal dari sumber tidak dikenal, tindakan paling aman yang seharusnya dilakukan adalah...',
+            o:[
+                'Langsung menjalankan file tersebut',
+                'Menonaktifkan antivirus terlebih dahulu',
+                'Memindai file dengan antivirus sebelum dibuka',
+                'Mengirim file ke seluruh rekan kerja'
+            ],
+            a:'c',
+            exp:'File dari sumber tidak dikenal sebaiknya diperiksa antivirus terlebih dahulu.'
+        },
+        {
+            cat:'SHORTCUT',
+            level:'hard',
+            weight:5,
+            q:'Dalam penggunaan komputer kantor, operator sering membuka banyak aplikasi secara bersamaan, seperti browser internet, Microsoft Word, Excel, dan aplikasi pendataan lainnya. Agar perpindahan antar aplikasi dapat dilakukan lebih cepat tanpa menggunakan mouse, shortcut keyboard yang paling tepat digunakan adalah...',
+            o:[
+                'Alt + Tab',
+                'Ctrl + P',
+                'Shift + Enter',
+                'Ctrl + End'
+            ],
+            a:'a',
+            exp:'Alt + Tab digunakan untuk berpindah antar aplikasi yang sedang aktif.'
+        }
+    ];
+
+    function shuffleOptions() {
+        questions.forEach(q => {
+            const correctText = q.o[q.a.charCodeAt(0) - 97];
+            q.o.sort(() => Math.random() - 0.5);
+            q.a = String.fromCharCode(97 + q.o.indexOf(correctText));
+        });
+    }
+
+    let currentIdx = 0;
+    const expiredDate = "2028-07-01";
+
+    function startQuiz() {
+        const today = new Date().toISOString().split('T')[0];
+        if (today > expiredDate) { alert("Masa berlaku link telah berakhir."); return; }
+        const name = document.getElementById('userNameInput').value.trim();
+        if (!name) { alert("Masukkan Nama Lengkap!"); return; }
+        pesertaName = name;
+        document.getElementById('login-overlay').style.display = 'none';
+        
+        shuffleOptions();
+        initQuiz();
+    }
+
+    function initQuiz() {
+        const container = document.getElementById('soalContainer');
+        const grid = document.getElementById('gridNav');
+        container.innerHTML = "";
+        grid.innerHTML = "";
+        questions.forEach((s, i) => {
+            const div = document.createElement('div');
+            div.className = 'q-wrapper';
+            div.id = `q${i}`;
+            let opts = s.o.map((opt, idx) => {
+                const char = String.fromCharCode(97 + idx);
+                return `<label><input type="radio" name="ans${i}" value="${char}" onchange="hAns(${i})"> ${char.toUpperCase()}. ${opt}</label>`;
+            }).join('');
+            div.innerHTML = `<div class="q-text">${i+1}. ${s.q}</div><div class="options">${opts}</div>`;
+            container.appendChild(div);
+
+            const btn = document.createElement('button');
+            btn.id = `nav${i}`; btn.innerText = i + 1;
+            btn.onclick = () => jump(i);
+            grid.appendChild(btn);
+        });
+        showSoal(0);
+    }
+
+    function hAns(idx) {
+        document.getElementById(`nav${idx}`).classList.add('done');
+        if (currentIdx < questions.length - 1) setTimeout(() => { move(1); }, 400);
+    }
+
+    function showSoal(idx) {
+        document.querySelectorAll('.q-wrapper').forEach(el => el.classList.remove('active'));
+        const target = document.getElementById(`q${idx}`);
+        if(target) target.classList.add('active');
+        
+        document.querySelectorAll('.nav-grid button').forEach(el => el.classList.remove('current'));
+        const navBtn = document.getElementById(`nav${idx}`);
+        if(navBtn) navBtn.classList.add('current');
+        
+        document.getElementById('prevBtn').disabled = (idx === 0);
+        document.getElementById('nextBtn').innerText = (idx === questions.length - 1) ? "SELESAI" : "LANJUT";
+        currentIdx = idx;
+    }
+
+    function move(step) {
+        if (currentIdx === questions.length - 1 && step === 1) { finishQuiz(); return; }
+        showSoal(currentIdx + step);
+    }
+
+    function jump(idx) { showSoal(idx); }
+
+    function finishQuiz() {
+        if (!confirm("Akhiri simulasi sekarang?")) return;
+        let sc = 0;
+        const b = document.getElementById('rekapBody');
+        b.innerHTML = "";
+        questions.forEach((s, i) => {
+            const sel = document.querySelector(`input[name="ans${i}"]:checked`);
+            const u = sel ? sel.value : null;
+            const isC = (u === s.a); if (isC) sc++;
+            const uT = u ? s.o[u.charCodeAt(0) - 97] : "-";
+            const cT = s.o[s.a.charCodeAt(0) - 97];
+            const r = b.insertRow();
+            r.innerHTML = `<td>${i+1}</td><td><strong>KASUS:</strong> ${s.q}<br><small>Jawaban Anda: (${u?u.toUpperCase():'-'}) ${uT} | Kunci: (${s.a.toUpperCase()}) ${cT}<br><em>Analisis: ${s.exp}</em></small></td><td class="${isC?'status-benar':'status-salah'}">${isC?'BENAR':'SALAH'}</td>`;
+        });
+        const fS = (sc / questions.length) * 100;
+        document.getElementById('scoreText').innerText = fS.toFixed(0);
+        document.getElementById('displayUserName').innerText = pesertaName.toUpperCase();
+        document.getElementById('soalContainer').style.display = 'none';
+        document.getElementById('navFooter').style.display = 'none';
+        document.getElementById('result-area').style.display = 'block';
+        window.scrollTo(0,0);
+    }
+
+    function downloadPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.text("HASIL SIMULASI CAT - MICROSOFT OFFICE & ADMINISTRASI DIGITAL 2", 10, 15);
+        doc.text("Nama Peserta: " + pesertaName.toUpperCase() + " | Skor Akhir: " + document.getElementById('scoreText').innerText, 10, 25);
+        const rs = [];
+        questions.forEach((s, i) => {
+            const sel = document.querySelector(`input[name="ans${i}"]:checked`);
+            const isC = (sel && sel.value === s.a);
+            rs.push([i+1, s.q.substring(0, 50) + "...", isC ? "BENAR" : "SALAH"]);
+        });
+        doc.autoTable({ startY: 35, head: [['No', 'Studi Kasus', 'Status']], body: rs });
+        doc.save(`Hasil_CAT_Komputer_${pesertaName}.pdf`);
+    }
+</script>
+</body>
+</html>

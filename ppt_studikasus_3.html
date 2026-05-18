@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMULASI POWERPOINT SERI 3 (PAKAR) - Persona Research & Consulting</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root { --gold: #D4AF37; --ivory: #FFFFF0; --black: #000000; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--ivory); color: var(--black); margin: 0; padding: 10px; line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; user-select: none; -webkit-user-select: none; }
+        .container { max-width: 900px; background: white; margin: auto; padding: 25px; border-radius: 10px; border-top: 8px solid var(--black); box-shadow: 0 4px 20px rgba(0,0,0,0.15); flex: 1; display: flex; flex-direction: column; }
+        .header { text-align: center; border-bottom: 3px double var(--gold); margin-bottom: 20px; padding-bottom: 15px; }
+        .header h2 { margin: 0; font-size: 1.4em; font-weight: 900; text-transform: uppercase; color: var(--black); letter-spacing: 1px; }
+        #login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--black); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+        .login-box { background: white; padding: 50px 60px; border-radius: 15px; text-align: center; border-top: 8px solid var(--gold); width: 95%; max-width: 750px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .login-box h2 { font-size: 1.8em; margin-bottom: 10px; white-space: nowrap; }
+        .login-box input { width: 100%; padding: 18px; margin: 25px 0; border: 2px solid #ddd; border-radius: 8px; font-size: 1.2em; text-align: center; font-weight: bold; }
+        .q-wrapper { display: none; width: 100%; }
+        .q-wrapper.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .q-text { color: #1a1a1a; font-weight: 600; font-size: 1.1em; margin-bottom: 20px; border-left: 5px solid var(--gold); padding-left: 15px; text-align: justify; }
+        .options { display: grid; gap: 10px; }
+        .options label { display: flex; align-items: center; padding: 15px; background: #f9f9f9; border: 1.5px solid #eee; border-radius: 10px; cursor: pointer; transition: 0.2s; }
+        .options label:hover { background: #fffcf0; border-color: var(--gold); }
+        .options input { margin-right: 15px; transform: scale(1.4); accent-color: var(--black); }
+        .nav-footer { margin-top: 40px; padding-top: 20px; border-top: 2px solid #eee; }
+        .nav-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-bottom: 20px; }
+        .nav-grid button { padding: 8px 0; border: 1px solid #ddd; background: white; cursor: pointer; border-radius: 5px; }
+        .nav-grid button.done { background: var(--black); color: white; }
+        .nav-grid button.current { border: 2px solid var(--gold); font-weight: bold; }
+        .btn-action { background: var(--black); color: white; border: none; padding: 18px 40px; font-weight: bold; cursor: pointer; border-radius: 8px; text-transform: uppercase; transition: 0.3s; font-size: 1.1em; }
+        .btn-action:hover { background: var(--gold); }
+        #result-area { display: none; text-align: center; }
+        .score-val { font-size: 5em; font-weight: 900; color: var(--black); }
+        .rekap-table { width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 0.85em; text-align: left; }
+        .rekap-table th, .rekap-table td { border: 1px solid #ddd; padding: 12px; }
+        .status-benar { color: green; font-weight: bold; }
+        .status-salah { color: red; font-weight: bold; }
+        .page-footer { text-align: center; padding: 20px; font-size: 0.9em; color: var(--black); font-weight: bold; }
+    </style>
+</head>
+<body oncontextmenu="return false" oncopy="return false" oncut="return false" onkeydown="return (event.keyCode != 123)">
+
+<div id="login-overlay">
+    <div class="login-box">
+        <h2 style="margin:0;">PERSONA RESEARCH & CONSULTING</h2>
+        <h3 style="color: var(--gold); margin-top:10px; letter-spacing: 2px;">SIMULASI TKK POWERPOINT SERI 3 (PAKAR)</h3>
+        <p style="font-size: 1.1em;">Modul Interaktivitas & Dinamika Paparan: Fokus pada navigasi cerdas, kontrol tayangan mendadak, dan manajemen objek pakar.</p>
+        <input type="text" id="userNameInput" placeholder="MASUKKAN NAMA LENGKAP PESERTA..." autocomplete="off">
+        <button class="btn-action" onclick="startQuiz()">MULAI SIMULASI SERI 3</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h2>PERSONA RESEARCH & CONSULTING</h2>
+        <small style="color: var(--gold); font-weight: bold; letter-spacing: 1px;">MODUL: PRESENTATION DYNAMICS & EXPERT INTERACTIVITY</small>
+    </div>
+
+    <form id="quizForm">
+        <div id="soalContainer"></div>
+        <div id="result-area">
+            <h3 id="displayUserName" style="color:var(--gold);"></h3>
+            <h2>SKOR AKHIR ANDA</h2>
+            <div class="score-val" id="scoreText">0</div>
+            <button type="button" class="btn-action" onclick="downloadPDF()">UNDUH BERITA ACARA (PDF)</button>
+            <div style="overflow-x: auto;">
+                <table class="rekap-table">
+                    <thead><tr><th>No</th><th>Analisis Dinamika & Pembahasan Pakar</th><th>Status</th></tr></thead>
+                    <tbody id="rekapBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+
+    <div class="nav-footer" id="navFooter">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+            <button class="btn-action" id="prevBtn" onclick="move(-1)" disabled>KEMBALI</button>
+            <button class="btn-action" id="nextBtn" onclick="move(1)">LANJUT</button>
+        </div>
+        <div class="nav-grid" id="gridNav"></div>
+    </div>
+</div>
+
+<footer class="page-footer">Persona Research & Consulting | Hotline: 0877 425 5786</footer>
+
+<script>
+    let pesertaName = "";
+    let questions = [
+        { q: "Saat presentasi sedang berlangsung di hadapan pimpinan, terdapat kebutuhan untuk memberikan penjelasan tambahan pada slide pendukung yang posisinya sangat jauh dari slide saat ini. Untuk menghubungkan antar slide secara instan tanpa melakukan scroll manual, fitur yang ditanamkan pada objek adalah...", o: ["Action", "Transition", "Hyperlink", "Hyperslide"], a: "c", exp: "Hyperlink memungkinkan navigasi non-linear di mana presenter dapat melompat ke slide mana pun dalam satu file atau file eksternal hanya dengan satu klik." },
+        { q: "Seorang sekretaris satker diminta mengemas file presentasi yang memuat banyak video dokumentasi agar ukurannya menjadi lebih kecil dan efisien saat dikirim melalui transmisi data. Teknik penyimpanan teknis yang dilakukan adalah...", o: ["Packing", "Zip", "Extract", "Publish"], a: "b", exp: "Zip merupakan format kompresi data standar yang mereduksi ukuran file presentasi besar untuk memudahkan distribusi digital dan menghemat bandwidth." },
+        { q: "Terjadi situasi rapat koordinasi di mana tampilan presentasi harus dihentikan secara seketika karena adanya arahan mendadak dari pimpinan. Tombol cepat pada keyboard untuk mematikan mode tayangan slide show dan kembali ke editor adalah...", o: ["Space", "Enter", "ESC", "Delete"], a: "c", exp: "Tombol ESC (Escape) adalah perintah universal untuk menghentikan Slide Show dan keluar dari mode tampilan layar penuh secara instan." },
+        { q: "Ditemukan kebutuhan untuk menyisipkan diagram struktur organisasi yang bersifat dinamis dan mudah diubah hirarkinya sesuai mutasi personel. Pilihan menu 'Insert' yang paling tepat untuk menyisipkan objek cerdas tersebut adalah...", o: ["Smart art", "Diagram", "Shapes", "Chart"], a: "a", exp: "SmartArt dirancang untuk memvisualisasikan informasi terstruktur seperti organisasi, siklus, dan proses dengan kontrol pengeditan yang sangat fleksibel." },
+        { q: "Dalam sebuah paparan data angka gangguan kamtibmas, operator ingin menyisipkan grafik yang secara otomatis merangkum tren data tersebut. Menu 'Insert' yang diklik secara spesifik adalah...", o: ["Diagram", "Picture", "Chart", "Text box"], a: "c", exp: "Fitur Chart (Grafik) digunakan untuk mengonversi tabel angka menjadi visualisasi statistik seperti batang, garis, atau lingkaran guna mempermudah analisis tren." },
+        { q: "Seorang staf ingin merubah orientasi tampilan slide dari tegak (Portrait) menjadi memanjang (Landscape) sesuai dengan standar layar proyektor ruang rapat. Pengaturan ini dapat ditemukan melalui menu...", o: ["Slide Setup", "Page Setup", "Orientation", "Layout Setup"], a: "b", exp: "Page Setup menangani pengaturan dimensi fisik slide, termasuk rasio aspek layar dan orientasi (Landscape/Portrait) untuk hasil proyeksi yang maksimal." },
+        { q: "Saat sedang mengolah draf paparan, operator ingin menambahkan lembar kerja slide baru tepat di bawah posisi kursor saat ini. Kombinasi tombol keyboard yang merupakan shortcut tercepat adalah...", o: ["Alt - M", "Ctrl - M", "Shift - M", "Ctrl - N"], a: "b", exp: "Ctrl + M adalah pintasan khusus PowerPoint untuk menyisipkan slide baru (New Slide) secara cepat tanpa perlu membuka menu Beranda." },
+        { q: "Teks pada draf paparan dirasa terlalu polos dan sulit dibaca di atas gambar latar belakang yang kompleks. Untuk merubah bentuk, ukuran, dan gaya huruf agar lebih kontras dan formal, operator menggunakan jendela...", o: ["Paragraph", "Formatting", "Standard", "Font"], a: "d", exp: "Kotak dialog Font menyediakan kendali penuh atas estetika teks, termasuk jenis font (typeface), ukuran (size), dan gaya penekanan (Bold/Italic)." },
+        { q: "Terdapat instruksi untuk memberikan animasi pada saat transisi perpindahan dari satu halaman ke halaman lainnya agar paparan terlihat lebih modern dan dinamis. Fitur yang dimaksud adalah...", o: ["Efek animasi", "Efek slide", "Efek transisi", "Media clip"], a: "c", exp: "Efek Transisi khusus mengatur gaya pergerakan visual saat satu slide digantikan oleh slide berikutnya dalam rangkaian presentasi." },
+        { q: "Pimpinan meminta agar draf paparan rutin mingguan memiliki identitas visual yang identik dan baku (font judul dan posisi logo tetap). Fitur pakar untuk menstandarisasi seluruh slide sekaligus adalah...", o: ["Slide Master", "Design Template", "Slide Layout", "Auto Content"], a: "a", exp: "Slide Master (View) memungkinkan operator mengatur elemen permanen di satu tempat yang akan otomatis muncul di setiap lembar slide dalam file tersebut." },
+        { q: "Seorang presenter ingin menjalankan simulasi tayangan slide mulai dari halaman pertama secara instan. Shortcut keyboard yang ditekan adalah...", o: ["F1", "F2", "F5", "ESC"], a: "c", exp: "F5 adalah tombol perintah untuk memicu jalannya Slide Show dari slide nomor satu dalam tampilan layar penuh." },
+        { q: "Dalam penyajian bukti digital di lapangan, operator perlu menyisipkan file video berformat audio-visual standar. Format file movie yang umumnya didukung oleh PowerPoint adalah...", o: ["AVI", "DAT", "VCD", "MP3"], a: "a", exp: "AVI (Audio Video Interleave) adalah salah satu ekstensi video standar yang dapat diintegrasikan langsung ke dalam presentasi sebagai media pendukung." },
+        { q: "Untuk merubah pola warna dasar pada keseluruhan teks di slide agar lebih harmonis dengan tema warna instansi, operator menggunakan fitur...", o: ["Color scheme", "Background", "Clipart", "Themes"], a: "a", exp: "Color Scheme (Skema Warna) mengatur palet koordinasi warna yang diterapkan pada judul, teks isi, dan aksen latar belakang slide." },
+        { q: "Ditemukan bahwa teks penjelasan pada poin paparan terlalu panjang dan melebihi batas area slide. Untuk mengatur jarak baris agar lebih rapat atau renggang secara presisi, digunakan menu...", o: ["Row spacing", "Line spacing", "Format - spacing", "Paragraph spacing"], a: "c", exp: "Menu Format Spacing (Line Spacing) mengatur jarak vertikal antar baris teks untuk menjaga keterbacaan materi di layar proyektor." },
+        { q: "Seorang staf IT diperintahkan mempublikasikan file presentasi penting ke dalam portal internal satuan agar dapat dibuka tanpa perlu aplikasi PowerPoint. Langkah penyimpanannya adalah...", o: ["Halaman web", "Halaman text", "Home page", "Animasi"], a: "a", exp: "Menyimpan presentasi sebagai 'Halaman Web' (HTML) merubah file presentasi menjadi format yang kompatibel dengan browser internet." },
+        { q: "Operator ingin memberikan efek visual khusus yang hanya muncul saat sebuah objek teks atau gambar pertama kali hadir di layar. Kategori efek ini disebut...", o: ["Entrance", "Exit", "Emphasis", "Motion"], a: "a", exp: "Entrance (Pintu Masuk) mengacu pada gaya animasi yang mendefinisikan bagaimana sebuah elemen diperkenalkan ke dalam tampilan slide." },
+        { q: "Untuk memindahkan atau merubah urutan slide secara fleksibel dengan cara menarik dan melepas slide tersebut di layar navigasi, teknik ini disebut...", o: ["Take and give", "Cut and paste", "Move and copy", "Drag and drop"], a: "d", exp: "Drag and Drop adalah metode operasional menggunakan mouse untuk menggeser objek secara bebas dari satu posisi ke posisi baru." },
+        { q: "Terdapat kebutuhan untuk membuat dokumentasi berupa album foto digital dari hasil operasi di lapangan. Menu 'Insert' yang menangani pembuatan album secara massal adalah...", o: ["Photo album", "Image album", "Picture album", "Clip art"], a: "a", exp: "Fitur Photo Album secara cerdas mengotomatisasi penyusunan banyak gambar ke dalam format presentasi yang rapi dan terurut." },
+        { q: "Seorang personel ingin membagikan draf paparan pimpinan ke satuan wilayah melalui media sosial, namun ingin agar draf aslinya tidak dirubah secara tidak sengaja. Cara pengamanan yang tepat saat merekam adalah menggunakan...", o: ["Alt - F - S", "Alt - F - A", "Alt - F - X", "Alt - F - N"], a: "b", exp: "Save As (Alt - F - A) memungkinkan penyimpanan file dengan identitas baru atau format yang berbeda untuk melindungi integritas dokumen asli." },
+        { q: "Dalam penulisan judul instruksi pimpinan yang tegas, operator sering menggunakan format huruf miring. Istilah teknis untuk format tersebut adalah...", o: ["Tebal", "Miring", "Tebal miring", "Shadow"], a: "b", exp: "Italic adalah terminologi untuk format huruf miring yang digunakan untuk memberikan penekanan atau penandaan istilah khusus dalam naskah." },
+        { q: "Jika seorang operator ingin menghapus fungsi navigasi tautan yang sudah kadaluwarsa pada sebuah objek teks tanpa menghapus teksnya, perintah yang dipilih adalah...", o: ["Remove hyperlink", "Delete hyperlink", "Backspace hyperlink", "Undo"], a: "a", exp: "Remove Hyperlink mencabut protokol tautan pada objek namun membiarkan konten aslinya tetap berada di posisinya semula." },
+        { q: "Saat sebuah presentasi memuat detail kecil yang sulit dilihat audiens, operator perlu menggunakan alat penunjuk visual di layar yang bergerak mengikuti mouse. Penunjuk ini disebut...", o: ["Pointer", "Text box", "Placeholder", "Lines"], a: "a", exp: "Pointer berfungsi sebagai indikator posisi kursor di layar tayangan yang membantu audiens fokus pada area yang sedang dijelaskan presenter." },
+        { q: "Dalam pembuatan slide presentasi, operator dapat memilih untuk tidak menggunakan panduan langkah demi langkah (wizard) agar lebih leluasa berkreasi. Pilihan slide ini adalah...", o: ["Blank presentation", "Auto content wizard", "Design template", "Slide show"], a: "a", exp: "Blank Presentation menyediakan lembar kerja yang benar-benar bersih tanpa elemen apa pun, memberikan kebebasan desain total bagi pengguna." },
+        { q: "Untuk memberikan identitas teks yang memiliki efek artistik tiga dimensi (3D) pada bagian pembuka paparan, fitur yang digunakan adalah...", o: ["Clip art", "Word art", "Smart art", "Shapes"], a: "b", exp: "WordArt merubah teks menjadi objek seni digital dengan berbagai efek bentuk, warna, dan kedalaman bayangan yang menonjol." },
+        { q: "Pimpinan meminta agar slide berganti secara mandiri setiap 30 detik tanpa campur tangan operator selama tayangan video intro. Opsi yang diaktifkan adalah...", o: ["On mouse click", "Automatically before", "Automatically after", "In Mouse clik"], a: "c", exp: "Automatically After digunakan untuk mengatur kontrol waktu otomatis (timing) sehingga slide dapat berpindah sendiri setelah durasi tertentu." },
+        { q: "Bagian jendela PowerPoint yang memuat kumpulan ikon perintah untuk modifikasi visual teks dan gambar sering disebut sebagai...", o: ["Formatting toolbar", "Standard toolbar", "Drawing toolbar", "Menu toolbar"], a: "c", exp: "Drawing Toolbar berisi perangkat alat grafis yang berfungsi memanipulasi elemen visual seperti teks, garis, dan gambar di atas slide." },
+        { q: "Seorang personel ingin mempresentasikan laporannya secara interaktif kepada audiens di wilayah lain melalui jaringan internet secara real-time. Teknologi komunikasi ini disebut...", o: ["Teleconference", "Presentasi Absolut", "Presentasi Tidak Langsung", "Presentasi Normal"], a: "a", exp: "Teleconference memfasilitasi presentasi jarak jauh yang mendukung komunikasi audio dan video secara dua arah dan langsung." },
+        { q: "Saat sedang mereview paparan pimpinan, operator ingin melihat miniatur seluruh slide untuk memastikan alur materi tidak ada yang tertukar. Fungsi peninjauan ini adalah...", o: ["Slide shorter", "Slide show", "Print preview", "Drawing toolbar"], a: "a", exp: "Slide Sorter menyajikan keseluruhan slide dalam ukuran kecil pada satu layar kerja guna mempermudah manajemen dan pengurutan ulang halaman." },
+        { q: "Ditemukan bahwa salah satu slide berisi informasi yang salah dan harus segera dibuang. Langkah penghapusan slide yang benar melalui menu bar adalah...", o: ["Home - Slides - Delete", "Home - Editing - Delete", "Insert - Slides - Delete", "Insert - Editing - Delete"], a: "a", exp: "Prosedur penghapusan dilakukan dengan menyeleksi slide target kemudian memilih menu Home dan klik perintah Delete pada grup Slides." },
+        { q: "Untuk memberikan garis pembatas (outline) pada suatu objek grafis agar terlihat lebih jelas di atas latar belakang slide, menu yang diakses adalah...", o: ["Format - more colors", "Format - background", "Format - colors and lines", "Format - lines"], a: "d", exp: "Perintah Format Lines digunakan secara spesifik untuk memodifikasi atribut garis tepi, seperti ketebalan dan jenis garis pada objek teks atau gambar." },
+        { q: "Jika operator ingin merubah kerangka penempatan elemen (seperti posisi judul dan konten) pada sebuah slide yang sudah ada, perintah yang digunakan adalah...", o: ["Format - slide", "Format - layout", "Format - slide layout", "Format - style layout"], a: "a", exp: "Format Slide (atau Slide Layout) memungkinkan pengguna merubah struktur tata letak elemen-elemen di dalam lembar kerja slide yang dipilih." },
+        { q: "Dalam penayangan slide pimpinan, ditemukan objek yang Format ekstensinya merupakan jenis file gambar standar yang dapat disisipkan. Format tersebut adalah...", o: ["JPEG", "WAV", "MP3", "HTM"], a: "a", exp: "JPEG (Joint Photographic Experts Group) adalah format file citra/gambar yang paling umum didukung untuk dimasukkan ke dalam elemen visual presentasi." },
+        { q: "Seorang operator ingin membuka kembali file presentasi hasil operasi tahun lalu untuk diupdate datanya. Shortcut keyboard untuk perintah 'Buka File' adalah...", o: ["Alt - O", "Shift - O", "Ctrl - O", "Space - O"], a: "c", exp: "Ctrl + O (Open) memicu pemunculan jendela pencarian file untuk memuat dokumen presentasi yang sudah tersimpan di direktori komputer." },
+        { q: "Pimpinan menginstruksikan agar paparan laporan dibuat dalam format yang memanjang secara horizontal (Landscape). Istilah lain untuk pengaturan arah slide ini adalah...", o: ["Tidur", "Memanjang", "Landscape", "Horizontal"], a: "c", exp: "Landscape adalah istilah standar untuk orientasi halaman atau slide yang memiliki lebar lebih besar daripada tingginya." },
+        { q: "Untuk menyisipkan gambar ilustrasi dokumentasi yang berasal dari pustaka gambar standar bawaan aplikasi Microsoft Office, digunakan fitur...", o: ["Insert clip art", "Insert word art", "Insert picture", "Insert shapes"], a: "a", exp: "Clip Art merupakan galeri ilustrasi dan gambar standar yang disediakan oleh sistem aplikasi untuk memperkaya materi presentasi tanpa harus mengambil file luar." },
+        { q: "Saat melakukan modifikasi pada latar belakang slide, operator menemukan pilihan untuk memberikan efek tekstur atau degradasi. Opsi ini terletak pada...", o: ["More colors", "Fill colors", "Fill effects", "Fill background"], a: "c", exp: "Fill Effects menyediakan berbagai pilihan lanjutan untuk mewarnai latar belakang, mulai dari gradasi warna, tekstur, pola, hingga penggunaan gambar latar." },
+        { q: "Untuk menutup aplikasi Microsoft PowerPoint secara total setelah seluruh pekerjaan selesai, langkah yang dilakukan adalah melalui menu...", o: ["File - Open", "File - New", "File - Exit", "File - Close"], a: "c", exp: "Perintah Exit pada menu File berfungsi untuk mengakhiri sesi kerja dan menutup jendela program aplikasi PowerPoint secara permanen." },
+        { q: "Fungsi utama dari penggunaan presentasi visual dalam sebuah penyampaian informasi satuan kerja adalah agar...", o: ["Terlihat mewah", "Informasi lebih mudah dipahami", "Menghemat kertas", "Mengikuti tren"], a: "b", exp: "Tujuan esensial presentasi visual adalah untuk mempermudah pemahaman audiens terhadap poin-poin materi melalui bantuan elemen teks dan grafis yang menarik." },
+        { q: "Dalam struktur menu PowerPoint, tombol 'Office Button' pada versi tertentu berisi perintah utama manajemen dokumen. Yang bukan bagian dari Office Button adalah...", o: ["New", "Save", "Insert", "Publish"], a: "c", exp: "Insert merupakan tab menu utama yang berdiri sendiri, sedangkan New, Save, dan Publish adalah perintah yang tergabung di dalam manajemen file (Office Button)." },
+        { q: "Seorang operator ingin memutar posisi teks pada judul agar terlihat miring 45 derajat. Fitur pengaturan rotasi ini biasanya ditemukan di dalam...", o: ["Format font", "Format paragraph", "Format text box/shape", "Format slide"], a: "c", exp: "Pengaturan rotasi atau kemiringan objek teks secara fisik (bukan miring Italic) diatur melalui properti objek Text Box atau Shape yang bersangkutan." },
+        { q: "Saat menyusun paparan pimpinan, operator menggunakan media visual yang paling efektif untuk menyajikan data statistik perkembangan. Media tersebut adalah...", o: ["Gambar", "Video", "Suara", "Sinyal"], a: "a", exp: "Gambar (termasuk di dalamnya grafik dan tabel visual) adalah media komunikasi utama yang paling cepat diolah secara visual oleh audiens presentasi." },
+        { q: "Untuk menyalin sebuah objek dari satu slide dan menempelkannya di slide lain, kombinasi tombol shortcut yang ditekan berturut-turut adalah...", o: ["Ctrl+X dan Ctrl+V", "Ctrl+C dan Ctrl+V", "Ctrl+C dan Ctrl+M", "Ctrl+A dan Ctrl+V"], a: "b", exp: "Ctrl + C (Copy) berfungsi merekam objek ke clipboard, dan Ctrl + V (Paste) menempatkan salinan objek tersebut di lokasi tujuan." },
+        { q: "Agar paparan pimpinan dapat berjalan otomatis tanpa harus ditekan tombol spasi, pengaturan perpindahan slide dilakukan melalui...", o: ["Animation Timing", "Slide Show Timing", "Slide Transition Timing", "Custom Animation"], a: "c", exp: "Pewaktuan perpindahan slide (Timing) diatur di dalam panel Transition untuk menentukan durasi tiap slide sebelum berganti otomatis." },
+        { q: "Ditemukan bahwa teks paparan tidak terlihat rapi karena baris kalimatnya tidak rata di sisi kiri maupun kanan. Ikon yang harus dipilih pada grup paragraph adalah...", o: ["Align Left", "Align Right", "Center", "Justify"], a: "d", exp: "Justify (Rata Kiri-Kanan) mendistribusikan spasi antar kata agar baris teks berakhir sejajar pada kedua batas margin slide." },
+        { q: "Seorang personel ingin mempresentasikan draf laporannya dengan menampilkan daftar poin per poin yang muncul berurutan setiap kali diklik. Fitur yang mengelola urutan objek ini adalah...", o: ["Custom Animation", "Slide Transition", "Slide Show", "Hyperlink"], a: "a", exp: "Custom Animation memungkinkan operator mengatur pemicu (trigger) dan urutan kemunculan tiap elemen teks atau gambar di dalam satu slide secara mandiri." },
+        { q: "Operator ingin menyisipkan simbol peluru berupa gambar khusus untuk memperindah daftar instruksi pimpinan. Fitur ini diatur melalui...", o: ["Insert Symbol", "Bullets and Numbering", "Auto Shapes", "SmartArt"], a: "b", exp: "Bullets and Numbering menyediakan opsi untuk merubah gaya penomoran atau simbol poin, baik menggunakan karakter standar maupun gambar kustom." },
+        { q: "Dalam draf presentasi pimpinan, ditemukan sebuah tombol yang jika diklik akan memutar rekaman suara hasil sadapan. Fitur yang mengaktifkan perintah ini pada objek disebut...", o: ["Action Settings", "Animation", "Transition", "Hyperlink"], a: "a", exp: "Action Settings memberikan perintah khusus (seperti memutar suara atau menjalankan program) pada sebuah objek saat diklik selama Slide Show." },
+        { q: "Shortcut keyboard yang digunakan untuk memilih atau menyeleksi seluruh teks yang ada di dalam sebuah kotak teks sekaligus adalah...", o: ["Ctrl - X", "Ctrl - C", "Ctrl - S", "Ctrl - A"], a: "d", exp: "Ctrl + A (Select All) adalah pintasan universal untuk menyorot seluruh konten yang tersedia dalam satu area input atau file." },
+        { q: "Pimpinan meminta agar draf paparan rutin bulanan disimpan sebagai file PDF agar tidak bisa diedit oleh staf lain. Perintah ini dilakukan melalui...", o: ["Alt - F - A (Save As)", "Alt - F - S (Save)", "Alt - F - P (Print)", "Alt - F - O (Open)"], a: "a", exp: "Save As memungkinkan pengguna merubah format penyimpanan file asli (.pptx) menjadi format dokumen statis seperti PDF." },
+        { q: "Bagian jendela PowerPoint yang secara spesifik menampilkan isi teks dalam bentuk outline atau daftar judul slide adalah...", o: ["Slide Pane", "Outline Pane", "Notes Pane", "Task Pane"], a: "b", exp: "Outline Pane menyajikan struktur teks dari seluruh rangkaian presentasi dalam format daftar tanpa menampilkan elemen grafis lainnya." }
+    ];
+
+    function shuffleOptions() {
+        questions.forEach(q => {
+            const correctText = q.o[q.a.charCodeAt(0) - 97];
+            q.o.sort(() => Math.random() - 0.5);
+            q.a = String.fromCharCode(97 + q.o.indexOf(correctText));
+        });
+    }
+
+    let currentIdx = 0;
+    const expiredDate = "2028-07-01";
+
+    function startQuiz() {
+        const today = new Date().toISOString().split('T')[0];
+        if (today > expiredDate) { alert("Masa berlaku link telah berakhir."); return; }
+        const name = document.getElementById('userNameInput').value.trim();
+        if (!name) { alert("Masukkan Nama Lengkap!"); return; }
+        pesertaName = name;
+        document.getElementById('login-overlay').style.display = 'none';
+        shuffleOptions();
+        initQuiz();
+    }
+
+    function initQuiz() {
+        const container = document.getElementById('soalContainer');
+        const grid = document.getElementById('gridNav');
+        container.innerHTML = "";
+        grid.innerHTML = "";
+        questions.forEach((s, i) => {
+            const div = document.createElement('div');
+            div.className = 'q-wrapper';
+            div.id = `q${i}`;
+            let opts = s.o.map((opt, idx) => {
+                const char = String.fromCharCode(97 + idx);
+                return `<label><input type="radio" name="ans${i}" value="${char}" onchange="hAns(${i})"> ${char.toUpperCase()}. ${opt}</label>`;
+            }).join('');
+            div.innerHTML = `<div class="q-text">${i+1}. ${s.q}</div><div class="options">${opts}</div>`;
+            container.appendChild(div);
+
+            const btn = document.createElement('button');
+            btn.id = `nav${i}`; btn.innerText = i + 1;
+            btn.onclick = () => jump(i);
+            grid.appendChild(btn);
+        });
+        showSoal(0);
+    }
+
+    function hAns(idx) {
+        document.getElementById(`nav${idx}`).classList.add('done');
+        if (currentIdx < questions.length - 1) setTimeout(() => { move(1); }, 400);
+    }
+
+    function showSoal(idx) {
+        document.querySelectorAll('.q-wrapper').forEach(el => el.classList.remove('active'));
+        const target = document.getElementById(`q${idx}`);
+        if(target) target.classList.add('active');
+        
+        document.querySelectorAll('.nav-grid button').forEach(el => el.classList.remove('current'));
+        const navBtn = document.getElementById(`nav${idx}`);
+        if(navBtn) navBtn.classList.add('current');
+        
+        document.getElementById('prevBtn').disabled = (idx === 0);
+        document.getElementById('nextBtn').innerText = (idx === questions.length - 1) ? "SELESAI" : "LANJUT";
+        currentIdx = idx;
+    }
+
+    function move(step) {
+        if (currentIdx === questions.length - 1 && step === 1) { finishQuiz(); return; }
+        showSoal(currentIdx + step);
+    }
+
+    function jump(idx) { showSoal(idx); }
+
+    function finishQuiz() {
+        if (!confirm("Akhiri simulasi Seri 3 (PAKAR) sekarang?")) return;
+        let sc = 0;
+        const b = document.getElementById('rekapBody');
+        b.innerHTML = "";
+        questions.forEach((s, i) => {
+            const sel = document.querySelector(`input[name="ans${i}"]:checked`);
+            const u = sel ? sel.value : null;
+            const isC = (u === s.a); if (isC) sc++;
+            const uT = u ? s.o[u.charCodeAt(0) - 97] : "-";
+            const cT = s.o[s.a.charCodeAt(0) - 97];
+            const r = b.insertRow();
+            r.innerHTML = `<td>${i+1}</td><td><strong>DINAMIKA PAPARAN:</strong> ${s.q}<br><small>Opsi Anda: (${u?u.toUpperCase():'-'}) ${uT} | Kunci: (${s.a.toUpperCase()}) ${cT}<br><strong>PEMBAHASAN PAKAR:</strong> ${s.exp}</small></td><td class="${isC?'status-benar':'status-salah'}">${isC?'BENAR':'SALAH'}</td>`;
+        });
+        const fS = (sc / questions.length) * 100;
+        document.getElementById('scoreText').innerText = fS.toFixed(0);
+        document.getElementById('displayUserName').innerText = pesertaName.toUpperCase();
+        document.getElementById('soalContainer').style.display = 'none';
+        document.getElementById('navFooter').style.display = 'none';
+        document.getElementById('result-area').style.display = 'block';
+        window.scrollTo(0,0);
+    }
+
+    function downloadPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.setFontSize(14);
+        doc.text("BERITA ACARA HASIL SIMULASI TKK POWERPOINT SERI 3 (PAKAR)", 105, 15, { align: "center" });
+        doc.setFontSize(12);
+        doc.text("PERSONA RESEARCH & CONSULTING", 105, 22, { align: "center" });
+        doc.line(10, 25, 200, 25);
+        doc.text("Nama Peserta : " + pesertaName.toUpperCase(), 15, 35);
+        doc.text("Hasil Akhir   : " + document.getElementById('scoreText').innerText + " / 100", 15, 42);
+        const rs = [];
+        questions.forEach((s, i) => {
+            const sel = document.querySelector(`input[name="ans${i}"]:checked`);
+            const isC = (sel && sel.value === s.a);
+            rs.push([i+1, s.q.substring(0, 80) + "...", isC ? "LULUS" : "GAGAL"]);
+        });
+        doc.autoTable({ startY: 50, head: [['No', 'Analisis Dinamika', 'Status']], body: rs, theme: 'grid', headStyles: { fillColor: [0, 0, 0] } });
+        doc.save(`BA_Hasil_PAKAR_PPT_S3_${pesertaName}.pdf`);
+    }
+</script>
+</body>
+</html>

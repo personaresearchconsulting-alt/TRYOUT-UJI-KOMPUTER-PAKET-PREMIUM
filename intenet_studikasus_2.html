@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAT INTERNET STUDI KASUS 2 (50 SOAL) - Persona Research & Consulting</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root { --navy: #0A192F; --gold: #D4AF37; --ivory: #FFFFF0; --black: #111111; --gray: #E0E0E0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--ivory); color: var(--black); padding: 15px; line-height: 1.5; display: flex; flex-direction: column; min-height: 100vh; user-select: none; -webkit-user-select: none; }
+        .container { max-width: 950px; background: white; margin: auto; padding: 25px; border-radius: 12px; border-top: 8px solid var(--navy); box-shadow: 0 6px 25px rgba(0,0,0,0.15); flex: 1; display: flex; flex-direction: column; }
+        .header { text-align: center; border-bottom: 3px double var(--gold); margin-bottom: 25px; padding-bottom: 15px; }
+        .header h2 { font-size: 1.5em; font-weight: 900; text-transform: uppercase; color: var(--navy); letter-spacing: 1px; }
+        #login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--navy); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+        .login-box { background: white; padding: 40px; border-radius: 15px; text-align: center; border-top: 8px solid var(--gold); width: 90%; max-width: 650px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .login-box h2 { color: var(--navy); font-size: 1.6em; margin-bottom: 10px; }
+        .login-box input { width: 100%; padding: 15px; margin: 20px 0; border: 2px solid var(--gray); border-radius: 8px; font-size: 1.1em; text-align: center; font-weight: bold; }
+        .q-wrapper { display: none; width: 100%; }
+        .q-wrapper.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .q-text { color: var(--black); font-weight: 700; font-size: 1.15em; margin-bottom: 20px; border-left: 5px solid var(--gold); padding-left: 15px; text-align: justify; }
+        .options { display: grid; gap: 12px; }
+        .options label { display: flex; align-items: center; padding: 15px; background: #fdfdfd; border: 1.5px solid var(--gray); border-radius: 10px; cursor: pointer; transition: all 0.2s ease; font-size: 1em; }
+        .options label:hover { background: #fffdf3; border-color: var(--gold); }
+        .options input { margin-right: 15px; transform: scale(1.4); accent-color: var(--navy); }
+        .nav-footer { margin-top: 40px; padding-top: 20px; border-top: 2px solid var(--gray); }
+        .nav-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin-bottom: 25px; }
+        .nav-grid button { padding: 10px 0; border: 1px solid var(--gray); background: white; cursor: pointer; border-radius: 6px; font-weight: 600; font-size: 0.9em; transition: 0.2s; }
+        .nav-grid button.done { background: var(--navy); color: white; border-color: var(--navy); }
+        .nav-grid button.current { border: 2.5px solid var(--gold); font-weight: bold; background: #fffdf3; }
+        .btn-action { background: var(--navy); color: white; border: none; padding: 15px 35px; font-weight: bold; cursor: pointer; border-radius: 8px; text-transform: uppercase; transition: 0.3s; font-size: 1em; letter-spacing: 0.5px; }
+        .btn-action:hover { background: var(--gold); color: var(--navy); }
+        #result-area { display: none; text-align: center; }
+        .score-val { font-size: 5.5em; font-weight: 900; color: var(--navy); margin: 15px 0; }
+        .rekap-table { width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 0.9em; text-align: left; }
+        .rekap-table th, .rekap-table td { border: 1px solid var(--gray); padding: 14px; }
+        .rekap-table th { background: var(--navy); color: white; text-align: center; }
+        .status-benar { color: #2E7D32; font-weight: bold; }
+        .status-salah { color: #C62828; font-weight: bold; }
+        .page-footer { text-align: center; padding: 25px; font-size: 0.9em; color: var(--navy); font-weight: bold; }
+    </style>
+</head>
+<body oncontextmenu="return false" oncopy="return false" oncut="return false" onkeydown="return (event.keyCode != 123)">
+
+<div id="login-overlay">
+    <div class="login-box">
+        <h2>PERSONA RESEARCH & CONSULTING</h2>
+        <h3 style="color: var(--gold); margin-top:8px; letter-spacing: 1.5px;">SIMULASI CAT INTERNET STUDI KASUS II</h3>
+        <p style="margin-top: 10px; font-size: 1em; color: #666;">Modul Penilaian Kompetensi Teknologi Informasi, Keamanan Siber, dan Komunikasi Taktis Operasional Lapangan Instansi (50 Soal Mandiri).</p>
+        <input type="text" id="userNameInput" placeholder="MASUKKAN NAMA LENGKAP PESERTA..." autocomplete="off">
+        <button class="btn-action" onclick="startQuiz()">MULAI SIMULASI DIGITAL</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h2>PERSONA RESEARCH & CONSULTING</h2>
+        <small style="color: var(--gold); font-weight: bold; letter-spacing: 1px;">MODUL: DIGITAL FIELD OPERATIONS & CYBER SECURITY SIMULATION</small>
+    </div>
+
+    <form id="quizForm">
+        <div id="soalContainer"></div>
+        <div id="result-area">
+            <h3 id="displayUserName" style="color:var(--gold); font-size: 1.3em;"></h3>
+            <h2>SKOR EVALUASI AKHIR</h2>
+            <div class="score-val" id="scoreText">0</div>
+            <button type="button" class="btn-action" onclick="downloadPDF()">UNDUH BERITA ACARA EVALUASI (PDF)</button>
+            <div style="overflow-x: auto;">
+                <table class="rekap-table">
+                    <thead><tr><th style="width: 60px;">No</th><th>Uraian Kasus Lapangan, Evaluasi Navigasi & Pembahasan Pakar</th><th style="width: 100px;">Status</th></tr></thead>
+                    <tbody id="rekapBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+
+    <div class="nav-footer" id="navFooter">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+            <button class="btn-action" id="prevBtn" onclick="moveQuestion(-1)" disabled>KEMBALI</button>
+            <button class="btn-action" id="nextBtn" onclick="moveQuestion(1)">LANJUT</button>
+        </div>
+        <div class="nav-grid" id="gridNav"></div>
+    </div>
+</div>
+
+<footer class="page-footer">
+    Persona Research & Consulting | Hotline Layanan: 0877 425 5786
+</footer>
+
+<script>
+    let pesertaName = "";
+    const expiredDate = "2026-07-01";
+
+    // Kumpulan 50 Soal Utuh Hasil Integrasi Kasus Lapangan dan Modul Teknis
+    let questions = [
+        {
+            q: "Saat melakukan pembuntutan lapangan terhadap target operasi, tim penindak membutuhkan transmisi koordinat bergerak secara nirkabel melalui jaringan seluler generasi awal berbasis paket data. Teknologi komunikasi yang dimaksud adalah...",
+            o: ["Dial-up connection", "General Packet Radio Service (GPRS)", "Fiber Optic Line", "Integrated Services Digital Network (ISDN)"],
+            a: "Yg==", exp: "GPRS adalah teknologi komunikasi seluler nirkabel pertama yang memungkinan pengiriman data berbasis paket untuk mobilitas tinggi personel di lapangan."
+        },
+        {
+            q: "Tim siber berhasil mengamankan sebuah unit komputer penipu digital. Personel ingin membedah skrip dasar halaman web jebakan yang digunakan pelaku. Menu pada browser untuk melihat kode mentah penyusun halaman tersebut adalah...",
+            o: ["View - Refresh", "Tools - Encoding", "View - Source", "File - Properties"],
+            a: "Yw==", exp: "Perintah View Source (atau Ctrl+U) berfungsi menampilkan baris kode HTML mentah pembentuk sistem visual halaman web guna kepentingan audit forensik siber."
+        },
+        {
+            q: "Sebuah satker lapangan mengirimkan dokumen digital hasil rekaman video pengintaian area pelabuhan berukuran sangat besar. Agar pimpinan di markas komando dapat langsung menganalisis visual tersebut tanpa menunggu file selesai diunduh secara utuh, digunakan teknologi...",
+            o: ["Asynchronous Download", "FTP High Transfer", "Real-time Live Streaming", "Massive Teleconference"],
+            a: "Yw==", exp: "Live Streaming mentransmisikan data audio-visual secara terus-menerus sehingga dapat ditonton langsung selagi data dikirim dari lapangan tanpa penyimpanan utuh di awal."
+        },
+        {
+            q: "Saat melacak aktivitas pemerasan online, penyidik siber menemukan pelaku memalsukan nama domain instansi untuk menipu korban. Sistem global yang berfungsi menerjemahkan teks nama domain tersebut menjadi deretan angka Alamat IP tujuan secara teknis disebut...",
+            o: ["File Transfer Protocol (FTP)", "Domain Name System (DNS)", "Hypertext Transfer Protocol (HTTP)", "Uniform Resource Locator (URL)"],
+            a: "Yg==", exp: "DNS bertindak sebagai direktori atau buku telepon global internet yang bertugas mengonversi nama domain berformat teks menjadi Alamat IP numerik yang dipahami mesin."
+        },
+        {
+            q: "Markas komando unit taktis setempat memerlukan jangkauan sinyal nirkabel lokal yang stabil untuk koordinasi internal. Secara teori, radius jangkauan optimal dari perangkat Access Point Wi-Fi standar di area terbuka tanpa batasan sekat tebal berkisar antara...",
+            o: ["10 m - 20 m", "100 m - 150 m", "1 km - 2 km", "5 km - 7 km"],
+            a: "Yg==", exp: "Access Point Wi-Fi standar umumnya memiliki radius pancar operasional yang stabil antara 100 hingga 150 meter pada area terbuka (outdoor)."
+        },
+        {
+            q: "Guna mengamankan database rahasia dari serangan langsung dari luar, operator pusat data memasang server perantara yang berfungsi menyaring lalu lintas dan menyembunyikan identitas Alamat IP internal satker saat berselancar di internet. Tameng pengaman ini bernama...",
+            o: ["Main Backbone Network", "Server Proxy", "High Bandwidth Link", "Gateway Access Control"],
+            a: "Yg==", exp: "Server Proxy berfungsi sebagai perantara keamanan yang bertindak atas nama komputer internal, mengaburkan Alamat IP asli, dan menyaring konten berbahaya."
+        },
+        {
+            q: "Personel sedang menginput data draf laporan penyelidikan pada aplikasi web kedinasan, namun tiba-tiba jaringan membeku dan proses pemuatan macet. Tombol navigasi browser (ikon silang) yang digunakan untuk membatalkan proses transmisi yang rusak tersebut seketika adalah...",
+            o: ["Back", "Forward", "Stop", "Home"],
+            a: "Yw==", exp: "Tombol Stop berfungsi menghentikan jabat tangan (handshake) dan transmisi data aktif antara browser dan server yang mengalami kemacetan atau indikasi gangguan."
+        },
+        {
+            q: "Untuk mempercepat penyebaran instruksi taktis antar-satker di wilayah terpencil di Indonesia, otoritas keamanan memanfaatkan infrastruktur jaringan komputer berskala luas yang melintasi batas geografis kota, provinsi, bahkan pulau. Jaringan ini diklasifikasikan sebagai...",
+            o: ["Local Area Network (LAN)", "Metropolitan Area Network (MAN)", "Wide Area Network (WAN)", "Personal Area Network (PAN)"],
+            a: "Yw==", exp: "WAN (Wide Area Network) adalah klasifikasi jaringan berskala geografis sangat luas, mampu menghubungkan sistem antar-kota atau pulau menggunakan jalur komunikasi sewa/publik."
+        },
+        {
+            q: "Di dalam ruang pusat kendali siber (Command Center), terpasang perangkat keras cerdas yang bertugas menerima paket data dari server utama dan menyalurkannya secara spesifik hanya ke port komputer personel lapangan yang dituju. Alat pengatur lalu lintas data ini adalah...",
+            o: ["LAN Card Interface", "Konektor RJ45", "Switch Hub", "Modem Eksternal"],
+            a: "Yw==", exp: "Switch Hub bertindak sebagai perangkat switching cerdas yang membaca MAC Address tujuan dan mendistribusikan paket data hanya ke port komputer penerima yang berhak."
+        },
+        {
+            q: "Seorang personel administrasi intelijen hendak mengirimkan berkas digital hasil pemetaan wilayah rawan konflik dalam bentuk dokumen terenkripsi (file PDF/ZIP) melalui surel resmi. Fitur surel yang wajib ditekan untuk menyisipkan berkas tersebut adalah...",
+            o: ["Subject Fill", "Blind Carbon Copy (Bcc)", "Attachment (Lampiran)", "To Address Field"],
+            a: "Yw==", exp: "Attachment (Lampiran) adalah fitur standar surel untuk menyertakan dokumen, data gambar, atau arsip digital eksternal di luar pesan teks utama."
+        },
+        {
+            q: "Saat memantau forum koordinasi tertulis antar-satker, operator mengaktifkan sistem diskusi massal berbasis surat elektronik, di mana satu pesan yang dikirim anggota akan otomatis terdistribusi ke seluruh kotak masuk personel terdaftar. Fasilitas klasik ini disebut...",
+            o: ["Mailing List (Milis)", "Instant Chatting", "Web Browsing Portal", "File Transfer Protocol"],
+            a: "YQ==", exp: "Mailing List (Milis) mengotomatisasi pengiriman surel massal ke seluruh daftar anggota kelompok kerja melalui satu alamat surel grup utama."
+        },
+        {
+            q: "Dalam koordinasi penegakan hukum lintas wilayah, tim memerlukan kapasitas laju maksimal jalur komunikasi yang menentukan volume pertukaran data digital (upload/download) per detik agar aplikasi peta digital tidak mengalami penundaan. Istilah teknis tersebut adalah...",
+            o: ["Backbone Network", "Bandwidth", "Byte Access Speed", "Gateway Route"],
+            a: "Yg==", exp: "Bandwidth adalah lebar pita atau kapasitas maksimal suatu jalur komunikasi dalam mentransfer data digital per detik, diukur dalam satuan bps (bits per second)."
+        },
+        {
+            q: "Penyidik siber mengamankan barang bukti berupa perintah web browser yang sengaja dimodifikasi pelaku untuk menampilkan kesalahan penulisan kode atau perintah pemrograman script pada situs penipuan. Fitur pelacak kesalahan tersebut bernama...",
+            o: ["Script Debugger", "Source View", "Character Encoding", "Privacy Report Summary"],
+            a: "YQ==", exp: "Script Debugger adalah utilitas teknis untuk mengisolasi, menganalisis, dan mendeteksi letak kesalahan eksekusi kode program di dalam halaman aplikasi berbasis web."
+        },
+        {
+            q: "Dua satker intelijen ingin membangun komunikasi data dua arah yang mandiri, rahasia, dan terbatas hanya untuk internal organisasi di satu wilayah gedung kantor tanpa terhubung dengan jaringan internet publik. Jenis jaringan tertutup ini dikenal sebagai...",
+            o: ["Public World Wide Web", "Extranet Portal", "Intranet", "Open Gopher System"],
+            a: "Yw==", exp: "Intranet adalah jaringan privat mandiri berbasis protokol TCP/IP yang diisolasi dari internet luar, khusus untuk pertukaran data rahasia internal organisasi."
+        },
+        {
+            q: "Saat melacak jejak digital pelaku kejahatan siber, ditemukan bahwa pelaku sengaja menghapus daftar riwayat kunjungan situs web pada browser-nya. Fitur standar browser yang menyimpan log lini masa kunjungan berdasarkan waktu tersebut bernama...",
+            o: ["Favorites Folder", "History Logs", "Media Cache Storage", "Cookie Registry"],
+            a: "Yg==", exp: "History (Riwayat) secara otomatis mencatat berkas log kronologis seluruh alamat situs web yang pernah diakses oleh pengguna browser beserta stempel waktunya."
+        },
+        {
+            q: "Guna mendukung mobilitas unit reaksi cepat di lapangan, personel dibekali perangkat keras eksternal portabel plug-and-play yang berfungsi mengubah sinyal digital dari laptop menjadi sinyal analog radio seluler agar tetap terhubung ke internet. Port interkoneksi utama perangkat ini adalah...",
+            o: ["Port Serial COM1", "Port Parallel COM3", "Port Universal Serial Bus (USB)", "Slot Bus Mainboard Internal"],
+            a: "Yw==", exp: "Port USB merupakan standar antarmuka universal masa kini yang mendukung fitur plug-and-play serta transfer data berkecepatan tinggi untuk modem eksternal bergerak."
+        },
+        {
+            q: "Dalam perancangan topologi jaringan komputer lokal di ruang arsip dokumen rahasia, dipilih model yang menghubungkan setiap komputer client secara terpusat ke satu Switch utama. Kelebihannya, jika satu kabel komputer client putus, jaringan komputer lain tidak terganggu. Topologi ini disebut...",
+            o: ["Topologi Bus", "Topologi Ring", "Topologi Star (Bintang)", "Topologi Peer-to-Peer"],
+            a: "Yw==", exp: "Topologi Star menempatkan konsentrator pusat (Switch/Hub) sebagai pengatur aliran data utama, memberikan keandalan tinggi jika terjadi kerusakan kabel individual pada client."
+        },
+        {
+            q: "Operator administrasi satker ingin memeriksa keandalan perlindungan data pribadi dan log pelacakan kuki (cookies) dari sebuah situs regulasi eksternal saat menggunakan browser Internet Explorer lama. Submenu pengamanan yang diakses adalah...",
+            o: ["Script Debugger Tool", "Source Code Viewer", "Encoding Character Set", "Privacy Report Summary"],
+            a: "ZA==", exp: "Privacy Report menyediakan analisis dan ringkasan komprehensif mengenai bagaimana sebuah situs web mengelola kuki dan proteksi data privasi pelacakan terhadap browser pengguna."
+        },
+        {
+            q: "Seorang personel lapangan ingin menandai sebuah alamat portal intelijen geospasial yang sangat penting agar di kemudian hari dapat dibuka kembali dengan cepat tanpa perlu mengingat atau mengetik ulang alamat URL yang rumit. Fitur browser ini disebut...",
+            o: ["History Log Folder", "Favorites atau Bookmark", "Task Manager Interface", "Search History Clear"],
+            a: "Yg==", exp: "Favorites (pada Internet Explorer) atau Bookmark (pada Chrome/Firefox) digunakan untuk mengarsipkan alamat URL penting ke dalam memori browser untuk akses instan di masa depan."
+        },
+        {
+            q: "Untuk melacak transaksi keuangan digital mencurigakan, penyidik siber memerlukan protokol inti standar internasional yang mengatur format pesan, transmisi, dan aksi pertukaran dokumen hypertext yang aman di web. Protokol yang dimaksud adalah...",
+            o: ["Hypertext Transfer Protocol (HTTP)", "File Transfer Protocol (FTP)", "Simple Mail Transfer Protocol (SMTP)", "Transmission Control Protocol (TCP)"],
+            a: "YQ==", exp: "HTTP adalah protokol fondasi yang menentukan bagaimana data halaman web diformat, dienkripsi, dan ditransmisikan secara universal antara browser dan server web."
+        },
+        {
+            q: "Pusat logistik instansi membutuhkan vendor perusahaan pihak ketiga yang menyewakan jalur komunikasi data, alokasi IP Address, dan hak akses infrastruktur agar jaringan komputer lokal markas dapat tersambung ke interkoneksi internet global. Vendor ini disebut...",
+            o: ["Digital Domain Registrar", "Internet Service Provider (ISP)", "Web Hosting Management", "Network Gateway Security"],
+            a: "Yg==", exp: "ISP adalah perusahaan penyelenggara jasa telekomunikasi yang menyediakan interkoneksi fisik dan hak akses data nirkabel/kabel agar pengguna bisa terhubung ke jaringan internet."
+        },
+        {
+            q: "Saat melakukan penggeledahan digital, ditemukan berkas halaman instruksi operasi penyusupan yang ditulis menggunakan bahasa penanda standar untuk menyusun struktur teks, tabel, dan elemen visual dokumen web. Bahasa dasar pemrograman tersebut adalah...",
+            o: ["Content Management System (CMS)", "Hypertext Markup Language (HTML)", "Hypertext Preprocessor (PHP)", "File Transfer Protocol Script (FTPS)"],
+            a: "Yg==", exp: "HTML adalah kode penanda (markup language) standar dunia yang berfungsi menyusun kerangka dokumen, teks, link, dan objek visual agar bisa dirender secara tepat oleh web browser."
+        },
+        {
+            q: "Dalam investigasi serangan siber berskala nasional, ditemukan bahwa pelaku melumpuhkan infrastruktur jaringan utama berkapasitas sangat besar yang menjadi jalur tulang punggung penghubung telekomunikasi antar-wilayah pusat. Jalur utama ini disebut...",
+            o: ["Local Access Loop", "Bandwidth Channel", "Backbone Network", "Proxy Server Shell"],
+            a: "Yw==", exp: "Backbone Network (Jaringan Tulang Punggung) adalah jalur transmisi data berkecepatan tinggi berskala masif yang menjadi rute utama bagi seluruh lalu lintas data antar-jaringan nasional."
+        },
+        {
+            q: "Guna mengamankan dokumentasi barang bukti digital di lokasi operasi secara permanen ke dalam memori komputer lokal agar bisa dibuka kembali saat sidang tanpa membutuhkan koneksi internet, tindakan pengarsipan yang dilakukan adalah...",
+            o: ["Data Uploading Process", "File Downloading Process", "Web Surfing Activity", "Live Streaming Recording"],
+            a: "Yg==", exp: "Download (Unduh) adalah proses pemindahan atau penyalinan paket data digital dari server jauh (remote server) ke perangkat penyimpanan lokal komputer."
+        },
+        {
+            q: "Penyidik siber melacak aktivitas server ilegal penampung data kartu kredit curian. Diketahui sistem penamaan alamat internet server tersebut diakhiri dengan ekstensi khusus yang menunjukkan domain instansi militer dan pertahanan negara resmi, yaitu...",
+            o: [".gov atau .go.id", ".net atau .net.id", ".mil atau .mil.id", ".org atau .or.id"],
+            a: "Yw==", exp: "Domain .mil dikhususkan secara legal dan ketat di seluruh dunia hanya untuk entitas militer, pertahanan, dan keamanan resmi negara guna jaminan otentikasi siber."
+        },
+        {
+            q: "Personel di meja administrasi satker ingin mempercepat pemindahan kursor navigasi dari satu kolom input data registrasi ke kolom berikutnya pada formulir web tanpa menyentuh mouse. Tombol keyboard taktis yang digunakan secara berurutan adalah...",
+            o: ["Tombol Enter", "Tombol Spacebar", "Tombol Tab", "Tombol Shift"],
+            a: "Yw==", exp: "Tombol Tab secara teknis berfungsi memindahkan fokus elemen aktif (focus navigation) antar-input form secara berurutan pada halaman aplikasi web."
+        },
+        {
+            q: "Sebuah unit intelijen taktis hendak mempublikasikan draf berkala analisis situasi wilayah perbatasan dalam bentuk jurnal harian digital interaktif yang dapat diakses publik serta menerima kolom komentar eksternal secara mandiri. Media digital ini dikategorikan sebagai...",
+            o: ["Official Surel System", "Blog (Web Log)", "File Transfer Protocol Server", "Mailing List Network"],
+            a: "Yg==", exp: "Blog adalah situs web jurnal pribadi atau institusi yang diperbarui secara berkala, berisi artikel opini/analisis, dan mendukung fitur interaksi komentar pembaca."
+        },
+        {
+            q: "Untuk mengaudit keamanan sistem pelaporan online, tim siber membutuhkan file pembantu bawaan sistem operasi (wizard) yang bertindak melacak dan memasang driver perangkat modem eksternal baru yang baru dicolokkan agar terdeteksi sempurna. Fitur tersebut adalah...",
+            o: ["New Connection Wizard", "Update Connection Wizard", "Add New Hardware Wizard", "Found New Hardware Wizard"],
+            a: "Yw==", exp: "Add New Hardware Wizard adalah utilitas klasik sistem operasi untuk memandu pengguna mendeteksi, mengonfigurasi, dan memasang driver perangkat keras baru secara terstruktur."
+        },
+        {
+            q: "Dalam penindakan kasus spionase siber, ditemukan dokumen digital rahasia yang disimpan lengkap beserta seluruh aset gambar dan skrip pendukungnya agar bisa dibaca tanpa internet. Format penyimpanan menu 'Save As' yang digunakan secara utuh adalah...",
+            o: ["Save As Text Only (*.txt)", "Save As Word Document (*.doc)", "Save Web Page Complete (*.htm; *.html)", "Save Image Only (*.png; *.jpg)"],
+            a: "Yw==", exp: "Opsi Save Web Page Complete akan mengunduh seluruh file HTML utama beserta folder terpisah yang berisi aset gambar dan skrip agar tampilan web berjalan utuh secara offline."
+        },
+        {
+            q: "Otoritas keamanan mendeteksi penyebaran malware berbahaya yang dikirimkan pelaku ke komputer operator administrasi dinas. Jalur masuk utama penyebaran kode merusak (virus/trojan) tersebut di era modern paling sering disusupkan melalui...",
+            o: ["Biaya langganan ISP yang murah", "Unduhan berkas asing tidak terpercaya di internet", "Monitor komputer yang terlalu lama menyala", "Kabel daya listrik yang mengalami lonjakan arus"],
+            a: "Yg==", exp: "Unduhan file asing dari situs tidak terpercaya atau lampiran surel mencurigakan merupakan vektor serangan siber utama penyebaran malware di internet."
+        },
+        {
+            q: "Dalam sejarah perkembangan telekomunikasi nasional, terdapat nomor telepon panggil (dial-up) legendaris milik badan usaha milik negara yang sering digunakan instansi untuk koneksi internet darurat via kabel telepon rumah, yaitu nomor...",
+            o: ["0809 9 8888", "0809 8 9999", "0806 1 2345", "Nomor Layanan 147"],
+            a: "Yg==", exp: "Nomor 0809 8 9999 adalah nomor akses khusus Telkomnet Instan yang memfasilitasi koneksi internet sistem dial-up tarif menit tanpa pendaftaran akun di masa lalu."
+        },
+        {
+            q: "Saat merancang sistem interkoneksi darurat antar-pos jaga di pedalaman, tim IT memasang stasiun pemancar sinyal nirkabel lokal agar gadget operasional personel otomatis terhubung internet tanpa kabel. Area jangkauan pancaran gelombang radio tersebut dinamakan...",
+            o: ["Wireless Station Network", "Hotspot Wi-Fi Area", "Night Server Proxy", "Dial-Up Coverage Zone"],
+            a: "Yg==", exp: "Hotspot adalah istilah geografis bagi suatu area yang mendapatkan cakupan sinyal internet nirkabel (Wi-Fi) dari perangkat Access Point yang aktif."
+        },
+        {
+            q: "Dua komputer agen lapangan terhubung langsung menggunakan satu kabel UTP silang (cross cable) tanpa melalui perangkat Switch/Hub untuk bertukar data intelijen secara cepat di penginapan. Model jaringan sederhana ini disebut...",
+            o: ["Topologi Bus Masif", "Topologi Star Central", "Topologi Ring Loop", "Jaringan Peer-to-Peer (Point-to-Point)"],
+            a: "ZA==", exp: "Jaringan Peer-to-Peer menghubungkan dua atau lebih komputer secara langsung untuk berbagi sumber daya tanpa ketergantungan pada server pusat atau switch intermediari."
+        },
+        {
+            q: "Penyidik siber mengamankan sistem basis data yang terorganisir dalam bentuk indeks menu teks terstruktur untuk mencari dan mengambil file dari komputer lain di seluruh dunia sebelum era World Wide Web (WWW) tercipta. Protokol lawas ini bernama...",
+            o: ["Electronic Mail System", "Gopher Protocol", "Telnet Remote Command", "Instant Chatting Relay"],
+            a: "Yg==", exp: "Gopher adalah protokol dokumen internet berbasis menu teks hierarkis yang sangat populer pada awal tahun 1990-an sebelum akhirnya digantikan oleh sistem grafis WWW."
+        },
+        {
+            q: "Untuk memastikan koordinasi operasi rahasia berjalan aman, setiap personel administrasi diwajibkan melakukan autentikasi ganda saat masuk ke sistem surel dinas. Dua komponen kunci utama otentikasi tersebut adalah...",
+            o: ["Username & Alamat Surel Penerima", "Alamat Surel & Website Resmi Instansi", "Nama Lengkap & Alamat Surel Pribadi", "Username (ID Akun) & Kata Sandi (Password)"],
+            a: "ZA==", exp: "Username berfungsi sebagai pengenal identitas unik akun digital di dalam database, sedangkan Password bertindak sebagai kunci rahasia hak akses autentikasi."
+        },
+        {
+            q: "Saat melacak sejarah arsitektur jaringan global, diketahui bahwa sistem jaringan internet pada mulanya dikembangkan pada awal tahun 1960-an untuk kebutuhan riset militer Departemen Pertahanan Amerika Serikat lewat proyek strategis bernama...",
+            o: ["Advanced Transmission Protocol (TCP/IP)", "National Science Foundation Network (NSFNET)", "Advanced Research Projects Agency Network (ARPANET)", "Bitnet Communication System"],
+            a: "Yw==", exp: "ARPANET adalah proyek riset militer AS yang menjadi cikal bakal teknologi internet modern, mendemonstrasikan metode komunikasi data packet-switching pertama di dunia."
+        },
+        {
+            q: "Seorang personel administrasi ingin memastikan bahwa ID alamat surel dinas baru yang diajukan untuk komandan satker belum digunakan oleh orang lain di server global. Tombol pengecekan database surel yang ditekan adalah...",
+            o: ["Check Availability / Periksa Ketersediaan", "Continue Registration / Lanjutkan Data", "Advanced Search Parameter", "Language Tools Option"],
+            a: "YQ==", exp: "Fitur Check Availability melakukan kueri instan ke database server penyedia surel untuk memvalidasi apakah string ID pengguna yang diminta masih kosong atau sudah terpakai."
+        },
+        {
+            q: "Tim siber mengaudit performa sebuah modem eksternal yang dipasang di pos pemantauan perbatasan. Satuan kecepatan transfer data digital terkecil yang digunakan untuk mengukur kinerja pengiriman bit data per detik adalah...",
+            o: ["General Packet Radio (GPRS)", "Bits Per Second (BPS)", "Internet Service Provider (ISP)", "Digital Subscriber Line (DSL)"],
+            a: "Yg==", exp: "BPS (Bits Per Second) adalah satuan fundamental internasional untuk mengukur laju kecepatan transfer data digital dalam hitungan bit yang dialirkan per detik."
+        },
+        {
+            q: "Dalam operasi penegakan hukum di sebuah warnet penampung judi online, ditemukan topologi jaringan lokal di mana seluruh komputer client dihubungkan secara berantai menggunakan satu jalur kabel tunggal (coaxial) dari ujung ke ujung. Topologi kuno ini adalah...",
+            o: ["Topologi Bus", "Topologi Star", "Topologi Ring", "Topologi Peer-to-Peer"],
+            a: "YQ==", exp: "Topologi Bus menggunakan satu kabel pusat (bus/backbone) sebagai media transmisi yang dilewati semua data secara antrean, dengan terminator di setiap ujungnya."
+        },
+        {
+            q: "Seorang operator siber ingin melacak siapa penemu pertama sistem ruang informasi mendunia World Wide Web (WWW) yang sukses mengintegrasikan dokumen hypertext di internet pada akhir tahun 1980-an. Tokoh ilmuwan tersebut bernama...",
+            o: ["Timothy Berners-Lee", "Mark Zuckerberg", "Bill Gates", "Johannes Gutenberg"],
+            a: "YQ==", exp: "Sir Tim Berners-Lee adalah ilmuwan komputer Inggris yang menemukan World Wide Web (WWW) pada tahun 1989 saat bekerja di laboratorium CERN."
+        },
+        {
+            q: "Saat melakukan pengadaan infrastruktur digital, tim IT satker mencatat daftar perangkat lunak (software) penjelajah internet yang sah digunakan untuk membuka aplikasi kedinasan berbasis web, kecuali...",
+            o: ["Mozilla Firefox", "Opera Browser", "Microsoft Outlook", "Apple Safari"],
+            a: "Yw==", exp: "Microsoft Outlook adalah perangkat lunak aplikasi pengelola surel dan personal information manager, bukan merupakan software web browser murni seperti tiga opsi lainnya."
+        },
+        {
+            q: "Dalam kegiatan diklat digital intelijen, instruktur menjelaskan sistem navigasi web browser di mana tampilan tombol berubah warna atau memicu efek grafis saat kursor tetikus diletakkan tepat di atas objek tersebut tanpa diklik. Istilah interaksi ini disebut...",
+            o: ["Efek Audio Sound", "Istilah Mouse Over (Hover Effect)", "Gerakan Kursor Statis", "Menu Pop-Up Baru"],
+            a: "Yg==", exp: "Mouse Over atau Hover Effect adalah event pemrograman CSS/JS di mana tampilan elemen visual web berubah secara dinamis saat kursor pengguna berada di atas koordinat objek tersebut."
+        },
+        {
+            q: "Sebuah unit patroli siber mendeteksi penyalahgunaan website resmi daerah untuk aktivitas phising. Alamat URL lengkap penamaan situs web yang diketikkan pengguna pada bilah atas browser secara teknis disebut...",
+            o: ["Uniform Resource Locator (URL)", "Uniform Resource Lost (URL)", "Undelete Run Left (URL)", "Universal Run Locator (URL)"],
+            a: "YQ==", exp: "URL merupakan singkatan dari Uniform Resource Locator, yaitu rangkaian karakter standar yang digunakan untuk menunjukkan alamat spesifik suatu sumber daya digital di internet."
+        },
+        {
+            q: "Saat mengonfigurasi jalur internet cadangan berbasis jaringan telepon analog kabel, operator harus menginput parameter teknis pada komputer operasional satker agar dapat melakukan dial-up ke ISP. Parameter yang wajib diisi adalah, kecuali...",
+            o: ["Nomor IP Address Static Komputer Kita", "User Name Akun Layanan", "Password Autentikasi Layanan", "Nomor Telepon Akses ISP Khusus"],
+            a: "YQ==", exp: "Koneksi dial-up klasik tidak membutuhkan penginputan IP Address statis di awal karena alokasi nomor IP akan diberikan secara dinamis oleh server ISP saat proses panggilan telepon sukses."
+        },
+        {
+            q: "Tim IT satker ingin mendistribusikan koneksi internet kabel ke 5 unit komputer di ruang administrasi baru. Komponen kabel fisik utama yang harus dipersiapkan beserta konektor plastiknya adalah...",
+            o: ["Kabel Listrik & Steker Tiga Kaki", "Kabel Coaxial & Konektor T-BNC", "Kabel UTP (Twisted Pair) & Konektor RJ45", "Kabel Telepon RJ11 & Splitter"],
+            a: "Yw==", exp: "Kombinasi Kabel UTP dan Konektor RJ45 adalah standar global fisik kabel jaringan lokal (LAN) untuk interkoneksi data ethernet antar perangkat komputer."
+        },
+        {
+            q: "Operator siber menganalisis elemen antarmuka pada mesin pencari (search engine) ilegal yang digunakan untuk melacak data personel. Komponen standar yang selalu ada pada search engine adalah, kecuali...",
+            o: ["Tombol Otomatis Simpan Riwayat Pencarian Permanen", "Tombol Cari / Eksekusi Pencarian (Find/Search)", "Kotak Teks Tempat Menginput Kata Kunci (Keywords)", "Tautan Opsi Pencarian Lanjutan (Advanced Search)"],
+            a: "YQ==", exp: "Mesin pencari standar tidak menyediakan tombol fisik eksternal bagi pengguna untuk menyimpan riwayat kata kunci secara permanen ke dalam halaman depan pencariannya."
+        },
+        {
+            q: "Penyidik intelijen memeriksa sebuah komputer yang digunakan untuk mengoperasikan kamera visual rahasia berbasis internet, di mana tangkapan gambar video real-time-nya dapat diakses langsung dari jarak jauh oleh markas komando via web. Perangkat kamera siber ini disebut...",
+            o: ["Televisi Analog", "Closed Circuit Television (CCTV) Analog", "Webcam Network Camera", "Monitor Output Interface"],
+            a: "Yw==", exp: "Webcam atau Network IP Camera yang terhubung ke jaringan internet memungkinkan pengiriman data visual digital secara langsung untuk pemantauan nirkabel jarak jauh."
+        },
+        {
+            q: "Saat memilah berkas barang bukti, operator administrasi siber mencatat platform mesin pencari (search engine) raksasa dunia yang terbukti valid menggunakan algoritma indeks kata kunci global guna menunjang riset informasi, yaitu...",
+            o: ["Google, Yahoo, dan MSN Search", "Blogger, WordPress, dan Blogspot", "Gmail, Yahoo Mail, dan Outlook", "Telkomnet, Indosat, dan Smartfren"],
+            a: "YQ==", exp: "Google, Yahoo, dan MSN (Bing) merupakan contoh valid dari platform mesin pencari yang berfungsi merayapi dan mengindeks miliaran informasi di seluruh dunia."
+        },
+        {
+            q: "Personel unit siber mendapati draf laporan komparasi data intelijen yang diakses via browser mengalami distorsi karakter teks karena masalah kompatibilitas set tulisan. Submenu browser yang digunakan untuk menyesuaikan pengkodean karakter halaman agar normal kembali adalah...",
+            o: ["Script Debugger Tool", "Source Code Viewer", "Character Encoding Configuration", "Privacy Report Summary"],
+            a: "Yw==", exp: "Submenu Encoding (atau Character Encoding) berfungsi mengonfigurasi interpretasi susunan biner karakter teks pada browser agar sesuai dengan standar encoding server situs asal."
+        },
+        {
+            q: "Dalam menyusun sistem komputerisasi administrasi kedinasan, operator perlu memahami kepanjangan akronim dari istilah 'Internet' itu sendiri sebagai jaringan global komputer terbesar di dunia saat ini, yaitu...",
+            o: ["International Network System", "Integration Network System", "Internal Network Protocol", "Interconnection Network"],
+            a: "ZA==", exp: "Internet merupakan singkatan dari Interconnection Network, yaitu sebuah jaringan komputer berskala dunia yang saling terhubung menggunakan protokol standar TCP/IP."
+        }
+    ];
+
+    // Auto Shuffle Pilihan Jawaban (Protokol Anti-Kunci)
+    function shuffleOptions() {
+        questions.forEach(q => {
+            const decodedAnsCode = atob(q.a); 
+            const correctText = q.o[decodedAnsCode.charCodeAt(0) - 97]; 
+            q.o.sort(() => Math.random() - 0.5);
+            const newIdx = q.o.indexOf(correctText);
+            q.a = btoa(String.fromCharCode(97 + newIdx)); 
+        });
+    }
+
+    let currentIdx = 0;
+
+    function startQuiz() {
+        const today = new Date().toISOString().split('T')[0];
+        if (today > expiredDate) { 
+            alert("Masa berlaku link simulasi CAT ini telah berakhir (Kadaluarsa: 1 Juli 2026). Silakan hubungi Administrator Persona Research & Consulting."); 
+            return; 
+        }
+        
+        const name = document.getElementById('userNameInput').value.trim();
+        if (!name) { alert("Mohon masukkan Nama Lengkap Peserta untuk memulai simulasi!"); return; }
+        pesertaName = name;
+        document.getElementById('login-overlay').style.display = 'none';
+        
+        shuffleOptions(); 
+        initQuizStructure();
+    }
+
+    function initQuizStructure() {
+        const container = document.getElementById('soalContainer');
+        const grid = document.getElementById('gridNav');
+        container.innerHTML = "";
+        grid.innerHTML = "";
+        
+        questions.forEach((s, i) => {
+            const div = document.createElement('div');
+            div.className = 'q-wrapper';
+            div.id = `q${i}`;
+            
+            let optsHtml = s.o.map((opt, idx) => {
+                const char = String.fromCharCode(97 + idx);
+                return `<label><input type="radio" name="ans${i}" value="${char}" onchange="handleAnswerSelection(${i})"> ${char.toUpperCase()}. ${opt}</label>`;
+            }).join('');
+            
+            div.innerHTML = `<div class="q-text">${i+1}. ${s.q}</div><div class="options">${optsHtml}</div>`;
+            container.appendChild(div);
+
+            const btn = document.createElement('button');
+            btn.id = `nav${i}`; btn.innerText = i + 1;
+            btn.onclick = () => jumpToQuestion(i);
+            grid.appendChild(btn);
+        });
+        showQuestion(0);
+    }
+
+    function handleAnswerSelection(idx) {
+        document.getElementById(`nav${idx}`).classList.add('done');
+        if (currentIdx < questions.length - 1) {
+            setTimeout(() => { moveQuestion(1); }, 350); 
+        }
+    }
+
+    function showQuestion(idx) {
+        document.querySelectorAll('.q-wrapper').forEach(el => el.classList.remove('active'));
+        const target = document.getElementById(`q${idx}`);
+        if(target) target.classList.add('active');
+        
+        document.querySelectorAll('.nav-grid button').forEach(el => el.classList.remove('current'));
+        const navBtn = document.getElementById(`nav${idx}`);
+        if(navBtn) navBtn.classList.add('current');
+        
+        document.getElementById('prevBtn').disabled = (idx === 0);
+        document.getElementById('nextBtn').innerText = (idx === questions.length - 1) ? "SELESAI & KIRIM" : "LANJUT";
+        currentIdx = idx;
+    }
+
+    function moveQuestion(step) {
+        if (currentIdx === questions.length - 1 && step === 1) { evaluateFinalScore(); return; }
+        showQuestion(currentIdx + step);
+    }
+
+    function jumpToQuestion(idx) { showQuestion(idx); }
+
+    function evaluateFinalScore() {
+        if (!confirm("Apakah Anda yakin ingin mengakhiri simulasi CAT Internet ini? Periksa kembali jawaban Anda.")) return;
+        
+        let totalBenar = 0;
+        const bodyRekap = document.getElementById('rekapBody');
+        bodyRekap.innerHTML = "";
+        
+        questions.forEach((s, i) => {
+            const selectedRadio = document.querySelector(`input[name="ans${i}"]:checked`);
+            const uAns = selectedRadio ? selectedRadio.value : null;
+            const decodedKey = atob(s.a); 
+            
+            const isCorrect = (uAns === decodedKey); 
+            if (isCorrect) totalBenar++;
+            
+            const uText = uAns ? s.o[uAns.charCodeAt(0) - 97] : "Tidak Dijawab (Kosong)";
+            const cText = s.o[decodedKey.charCodeAt(0) - 97];
+            
+            const row = bodyRekap.insertRow();
+            row.innerHTML = `
+                <td style="text-align:center; font-weight:bold;">${i+1}</td>
+                <td>
+                    <strong>ANALISIS LAPANGAN:</strong> ${s.q}<br>
+                    <span style="color: ${isCorrect ? '#2E7D32' : '#C62828'}; font-weight:600;">Pilihan Peserta: (${uAns ? uAns.toUpperCase() : '-'}) ${uText}</span><br>
+                    <span style="color: #111;">Kunci Teknis: (${decodedKey.toUpperCase()}) ${cText}</span><br>
+                    <div style="margin-top:5px; background:#f9f9f9; padding:8px; border-left:3px solid var(--navy); font-size:0.95em; color:#444;">
+                        <strong>PEMBAHASAN PAKAR:</strong> ${s.exp}
+                    </div>
+                </td>
+                <td style="text-align:center" class="${isCorrect ? 'status-benar' : 'status-salah'}">${isCorrect ? 'BENAR' : 'SALAH'}</td>
+            `;
+        });
+        
+        const finalScore = (totalBenar / questions.length) * 100;
+        document.getElementById('scoreText').innerText = finalScore.toFixed(0);
+        document.getElementById('displayUserName').innerText = "NAMA PESERTA: " + pesertaName.toUpperCase();
+        
+        document.getElementById('soalContainer').style.display = 'none';
+        document.getElementById('navFooter').style.display = 'none';
+        document.getElementById('result-area').style.display = 'block';
+        window.scrollTo(0,0);
+    }
+
+    async function downloadPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        doc.setFontSize(14);
+        doc.setFont("Helvetica", "bold");
+        doc.text("BERITA ACARA EVALUASI HASIL SIMULASI CAT INTERNET II", 105, 15, { align: "center" });
+        doc.setFontSize(11);
+        doc.text("PERSONA RESEARCH & CONSULTING", 105, 22, { align: "center" });
+        doc.line(10, 25, 200, 25);
+        
+        doc.setFont("Helvetica", "normal");
+        doc.text("Nama Lengkap Peserta  : " + pesertaName.toUpperCase(), 15, 35);
+        doc.text("Nilai Kompetensi Akhir : " + document.getElementById('scoreText').innerText + " / 100", 15, 42);
+        doc.text("Tanggal Evaluasi Sistem : " + new Date().toLocaleDateString('id-ID'), 15, 49);
+        
+        const rowsData = [];
+        questions.forEach((s, i) => {
+            const selectedRadio = document.querySelector(`input[name="ans${i}"]:checked`);
+            const decodedKey = atob(s.a);
+            const isCorrect = (selectedRadio && selectedRadio.value === decodedKey);
+            rowsData.push([i+1, s.q.substring(0, 95) + "...", isCorrect ? "BENAR" : "SALAH"]);
+        });
+        
+        doc.autoTable({
+            startY: 55,
+            head: [['No', 'Uraian Ringkas Kasus Lapangan', 'Status Hasil']],
+            body: rowsData,
+            theme: 'grid',
+            headStyles: { fillColor: [10, 25, 47] }, 
+            columnStyles: { 0: { cellWidth: 12, halign: 'center' }, 2: { cellWidth: 25, halign: 'center' } }
+        });
+        
+        doc.save(`BA_HASIL_CAT_INTERNET_2_${pesertaName.toUpperCase()}.pdf`);
+    }
+</script>
+</body>
+</html>

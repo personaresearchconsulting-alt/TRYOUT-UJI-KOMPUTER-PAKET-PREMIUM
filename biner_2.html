@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMULASI CAT TKK KOMPUTER – BILANGAN BINER & LOGIKA OPERASIONAL DIGITAL - Persona Research & Consulting</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root { --gold: #D4AF37; --ivory: #FFFFF0; --black: #000000; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--ivory); color: var(--black); margin: 0; padding: 10px; line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; user-select: none; -webkit-user-select: none; }
+        .container { max-width: 900px; background: white; margin: auto; padding: 25px; border-radius: 10px; border-top: 8px solid var(--black); box-shadow: 0 4px 20px rgba(0,0,0,0.15); flex: 1; display: flex; flex-direction: column; }
+        .header { text-align: center; border-bottom: 3px double var(--gold); margin-bottom: 20px; padding-bottom: 15px; }
+        .header h2 { margin: 0; font-size: 1.4em; font-weight: 900; text-transform: uppercase; color: var(--black); letter-spacing: 1px; }
+        #login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--black); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+        .login-box { background: white; padding: 50px 60px; border-radius: 15px; text-align: center; border-top: 8px solid var(--gold); width: 95%; max-width: 750px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .login-box h2 { font-size: 1.8em; margin-bottom: 10px; white-space: nowrap; }
+        .login-box input { width: 100%; padding: 18px; margin: 25px 0; border: 2px solid #ddd; border-radius: 8px; font-size: 1.2em; text-align: center; font-weight: bold; }
+        .q-wrapper { display: none; width: 100%; }
+        .q-wrapper.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .q-text { color: #1a1a1a; font-weight: 600; font-size: 1.1em; margin-bottom: 20px; border-left: 5px solid var(--gold); padding-left: 15px; text-align: justify; }
+        .options { display: grid; gap: 10px; }
+        .options label { display: flex; align-items: center; padding: 15px; background: #f9f9f9; border: 1.5px solid #eee; border-radius: 10px; cursor: pointer; transition: 0.2s; }
+        .options label:hover { background: #fffcf0; border-color: var(--gold); }
+        .options input { margin-right: 15px; transform: scale(1.4); accent-color: var(--black); }
+        .nav-footer { margin-top: 40px; padding-top: 20px; border-top: 2px solid #eee; }
+        .nav-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-bottom: 20px; }
+        .nav-grid button { padding: 8px 0; border: 1px solid #ddd; background: white; cursor: pointer; border-radius: 5px; }
+        .nav-grid button.done { background: var(--black); color: white; }
+        .nav-grid button.current { border: 2px solid var(--gold); font-weight: bold; }
+        .btn-action { background: var(--black); color: white; border: none; padding: 18px 40px; font-weight: bold; cursor: pointer; border-radius: 8px; text-transform: uppercase; transition: 0.3s; font-size: 1.1em; }
+        .btn-action:hover { background: var(--gold); }
+        #result-area { display: none; text-align: center; }
+        .score-val { font-size: 5em; font-weight: 900; color: var(--black); }
+        .rekap-table { width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 0.85em; text-align: left; }
+        .rekap-table th, .rekap-table td { border: 1px solid #ddd; padding: 12px; }
+        .status-benar { color: green; font-weight: bold; }
+        .status-salah { color: red; font-weight: bold; }
+        .page-footer { text-align: center; padding: 20px; font-size: 0.9em; color: var(--black); font-weight: bold; }
+    </style>
+</head>
+<body oncontextmenu="return false" oncopy="return false" oncut="return false" onkeydown="return (event.keyCode != 123)">
+
+<div id="login-overlay">
+    <div class="login-box">
+        <h2 style="margin:0;">PERSONA RESEARCH & CONSULTING</h2>
+        <h3 style="color: var(--gold); margin-top:10px; letter-spacing: 2px;">SIMULASI UJI KOMPUTER</h3>
+        <p style="font-size: 1.1em;">SISTEM BILANGAN BINER & LOGIKA OPERASIONAL DIGITAL</p>
+        <input type="text" id="userNameInput" placeholder="MASUKKAN NAMA LENGKAP PESERTA..." autocomplete="off">
+        <button class="btn-action" onclick="startQuiz()">MULAI SIMULASI</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h2>PERSONA RESEARCH & CONSULTING</h2>
+        <small style="color: var(--gold); font-weight: bold; letter-spacing: 1px;">SISTEM DIGITAL: REKAYASA LOGIKA & BILANGAN BINER</small>
+    </div>
+
+    <form id="quizForm">
+        <div id="soalContainer"></div>
+        <div id="result-area">
+            <h3 id="displayUserName" style="color:var(--gold);"></h3>
+            <h2>SKOR AKHIR ANDA</h2>
+            <div class="score-val" id="scoreText">0</div>
+            <button type="button" class="btn-action" onclick="downloadPDF()">UNDUH HASIL (PDF)</button>
+            <div style="overflow-x: auto;">
+                <table class="rekap-table">
+                    <thead><tr><th>No</th><th>Analisis Situasi & Pembahasan Mendalam</th><th>Status</th></tr></thead>
+                    <tbody id="rekapBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+
+    <div class="nav-footer" id="navFooter">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+            <button class="btn-action" id="prevBtn" onclick="move(-1)" disabled>KEMBALI</button>
+            <button class="btn-action" id="nextBtn" onclick="move(1)">LANJUT</button>
+        </div>
+        <div class="nav-grid" id="gridNav"></div>
+    </div>
+</div>
+
+<footer class="page-footer">Persona Research & Consulting | Hotline: 0877 4251 5786</footer>
+
+<script>
+    let pesertaName = "";
+    
+    let questions = [
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Sebuah sistem enkripsi berkas digital pada unit arsip menggunakan kode biner 6-bit untuk menandai tingkat kerahasiaan dokumen. Jika sebuah dokumen taktis operasional memiliki label biner 101110, berapakah nilai indeks desimal dari kode keamanan berkas tersebut saat diterjemahkan oleh sistem database?',
+            o:[
+                '44',
+                '46',
+                '42',
+                '48'
+            ],
+            a:'b',
+            exp:'Nilai diperoleh dari penjumlahan bobot bit yang aktif (1), yaitu posisi 32, 8, 4, dan 2.'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Seorang operator administrasi sedang memetakan hak akses folder logistik pada komputer server instansi. Indeks desimal untuk pembatasan akses tersebut berada pada angka 59. Untuk mengunci konfigurasi pada sistem inti, operator harus memasukkan kode ini dalam bentuk biner. Format biner yang tepat adalah...',
+            o:[
+                '111011',
+                '110111',
+                '111101',
+                '101111'
+            ],
+            a:'a',
+            exp:'Angka desimal 59 diuraikan menjadi komponen pangkat dua yaitu 32 + 16 + 8 + 2 + 1, yang membentuk string bit 111011.'
+        },
+        {
+            cat:'LOGIKA',
+            level:'hard',
+            weight:5,
+            q:'Sirkuit kendali pada gerbang masuk otomatis markas komando dikontrol oleh gerbang logika digital. Gerbang ini dirancang agar palang besi hanya terbuka (output 1) jika sensor kendaraan (A) AND sensor kartu identitas (B) mengirimkan sinyal aktif (1) secara bersamaan. Jika salah satu sensor tidak mengirim sinyal, palang tetap tertutup. Karakteristik operasional ini menggunakan prinsip...',
+            o:[
+                'Gerbang OR',
+                'Gerbang XOR',
+                'Gerbang AND',
+                'Gerbang NAND'
+            ],
+            a:'c',
+            exp:'Gerbang AND memerlukan seluruh input bernilai aktif (1) untuk menghasilkan output bernilai aktif.'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Dua buah komputer server pengolah data absensi personel sedang melakukan sinkronisasi bit data harian. Terjadi interaksi penjumlahan biner internal antara string data 11011 dan 01110. Berapakah hasil akhir dari kalkulasi biner tersebut yang akan disimpan dalam sistem memori?',
+            o:[
+                '101001',
+                '100111',
+                '111001',
+                '101101'
+            ],
+            a:'a',
+            exp:'Hasil penjumlahan dari desimal 27 (11011) dan desimal 14 (01110) adalah 41 desimal, yang jika diubah ke biner menjadi 101001.'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Sistem jaringan pengiriman pesan radio digital internal membagi jalur komunikasi menjadi beberapa sektor logis. Jika sistem mendeteksi gangguan data pada jalur biner yang memiliki representasi desimal 73, manakah kode biner dari jalur yang bermasalah tersebut agar teknisi dapat melakukan isolasi perangkat?',
+            o:[
+                '1010001',
+                '1000111',
+                '1001001',
+                '1100001'
+            ],
+            a:'c',
+            exp:'Desimal 73 ditranslasikan menjadi biner melalui penggabungan bobot bit 64 + 8 + 1, sehingga ditulis menjadi 1001001.'
+        },
+        {
+            cat:'LOGIKA',
+            level:'hard',
+            weight:5,
+            q:'Subsistem keamanan data pada ruang kendali pusat memiliki sakelar elektronik digital interlok tunggal. Sakelar ini bekerja dengan prinsip membalikkan sinyal kontrol. Jika komputer pusat mengirimkan sinyal bahaya dengan kode logika 0 (rendah), sakelar akan membalikkan sinyal tersebut menjadi 1 (tinggi) untuk mengunci pintu otomatis. Fungsi pembalikan ini dikerjakan oleh...',
+            o:[
+                'Gerbang NOT',
+                'Gerbang NOR',
+                'Gerbang AND',
+                'Gerbang OR'
+            ],
+            a:'a',
+            exp:'Gerbang NOT atau inverter berfungsi mengubah masukan berlogika rendah (0) menjadi keluaran berlogika tinggi (1).'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Seorang operator administrasi pelayanan publik sedang memeriksa kapasitas ruang penyimpanan digital pada server lokal berkas laporan masyarakat. Sistem menunjukkan bahwa satu karakter tanda sandi teks membutuhkan ruang tepat sebesar 1 Byte. Berapakah jumlah susunan bit biner yang bekerja secara simultan untuk membentuk 1 Byte tersebut?',
+            o:[
+                '4 bit',
+                '8 bit',
+                '16 bit',
+                '32 bit'
+            ],
+            a:'b',
+            exp:'Sesuai standar arsitektur komputer digital, 1 Byte data dibentuk oleh kombinasi terintegrasi sepanjang 8 bit.'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Dalam pengolahan data registrasi personel, sistem basis data digital menggunakan identitas biner untuk mempercepat pencarian indeks status penugasan. Apabila baris data seorang personel menampilkan status biner 10111, berapakah nomor indeks desimal yang dirujuk oleh sistem tersebut?',
+            o:[
+                '21',
+                '25',
+                '19',
+                '23'
+            ],
+            a:'d',
+            exp:'Konversi dari 10111 ke desimal dihitung dari penjumlahan bobot bit yang aktif: 16 + 4 + 2 + 1 = 23 desimal.'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Pada sistem validasi nomor surat dinas elektronik, operator harus memasukkan kode verifikasi biner tingkat menengah. Jika sistem memberikan instruksi untuk melakukan operasi pengurangan biner antara bilangan 11100 dan 01010, berapakah hasil string biner baru yang harus diinput oleh operator?',
+            o:[
+                '10010',
+                '10100',
+                '11000',
+                '10001'
+            ],
+            a:'a',
+            exp:'Bilangan biner 11100 (28 desimal) dikurangi 01010 (10 desimal) menghasilkan 18 desimal, yang dalam biner ditulis 10010.'
+        },
+        {
+            cat:'LOGIKA',
+            level:'hard',
+            weight:5,
+            q:'Sistem interlok pada ruang penyimpanan inventaris senjata menggunakan logika keamanan digital khusus. Pintu ruangan hanya akan terbuka (output 1) jika kombinasi sakelar otorisasi (A dan B) berada pada posisi logika yang saling berbeda. Jika kedua sakelar berada pada posisi yang sama, pintu tidak akan merespons. Sistem ini mengadopsi fungsi dari...',
+            o:[
+                'Gerbang XNOR',
+                'Gerbang AND',
+                'Gerbang XOR',
+                'Gerbang OR'
+            ],
+            a:'c',
+            exp:'Gerbang XOR (Exclusive OR) dirancang untuk menghasilkan output bernilai satu hanya jika masukan-masukannya memiliki nilai logika yang tidak sama.'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Pada sirkuit digital pemrosesan sinyal komunikasi internal, sebuah parameter status jaringan operasional terbaca dalam bentuk urutan biner 1000101. Berapakah kuantitas desimal murni dari sinyal status tersebut?',
+            o:[
+                '67',
+                '69',
+                '71',
+                '73'
+            ],
+            a:'b',
+            exp:'Bit biner 1000101 dikonversi ke desimal melalui pembobotan posisi: bit ke-6 (64), bit ke-2 (4), dan bit ke-0 (1). Maka nilainya adalah 64 + 4 + 1 = 69 desimal.'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Dalam skema enkripsi transmisi data nirkabel instansi, sebuah token verifikasi desimal bernilai 115 harus dipetakan ke dalam format bilangan biner 8-bit. Manakah urutan bit biner yang valid dari nilai tersebut?',
+            o:[
+                '01110011',
+                '01101011',
+                '01110101',
+                '01100011'
+            ],
+            a:'a',
+            exp:'Angka desimal 115 diuraikan menjadi komponen biner basis dua: 64 + 32 + 16 + 2 + 1. Struktur penulisan bit 8-bit yang tepat untuk susunan ini adalah 01110011.'
+        },
+        {
+            cat:'LOGIKA',
+            level:'hard',
+            weight:5,
+            q:'Sebuah modul sirkuit inverter siber dirancang dengan menempatkan gerbang NOT tepat setelah keluaran dari sebuah gerbang AND. Kombinasi sirkuit terintegrasi ini menghasilkan logika terbalik dari operasi perkalian data biner. Nama dari gerbang logika bentukan baru ini adalah...',
+            o:[
+                'NOR',
+                'XNOR',
+                'XOR',
+                'NAND'
+            ],
+            a:'d',
+            exp:'Gerbang NAND merupakan akronim dari NOT-AND, yang berarti seluruh keluaran dari operasi logika AND akan dibalik secara total oleh komponen NOT.'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Dalam arsitektur pengolahan memori komputer pusat, unit penyimpanan data digital dasar paling kecil yang hanya mampu mengakomodasi satu dari dua kemungkinan kondisi nilai (0 atau 1) disebut...',
+            o:[
+                'Byte',
+                'Word',
+                'Bit',
+                'Nybble'
+            ],
+            a:'c',
+            exp:'Bit atau Binary Digit adalah satuan data paling fundamental dalam komputasi digital, yang merepresentasikan status saklar elektronik (on/off).'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Dalam modul kendali logika industri pengolahan pangkalan data, kalkulator internal kernel sedang memproses kode instruksi biner yaitu 111100. Berapakah hasil konversi angka desimal yang akan dieksekusi oleh mesin?',
+            o:[
+                '56',
+                '60',
+                '58',
+                '62'
+            ],
+            a:'b',
+            exp:'Konversi nilai biner 111100 dihitung melalui operasi matematika dasar: 32 + 16 + 8 + 4 = 60 desimal.'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Sebuah subsistem enkripsi mencatat indeks penata arsip digital pimpinan pada nomor desimal 77. Berapakah wujud konfigurasi kode biner yang setara dengan nilai indeks desimal tersebut?',
+            o:[
+                '1001101',
+                '1001011',
+                '1011001',
+                '1010101'
+            ],
+            a:'a',
+            exp:'Nilai desimal 77 dikonversikan ke dalam biner murni dengan pemecahan kuantitas basis dua: 64 + 8 + 4 + 1. Ini ditulis dalam kode bit sebagai 1001101.'
+        },
+        {
+            cat:'LOGIKA',
+            level:'hard',
+            weight:5,
+            q:'Sirkuit detektor kesalahan jaringan dirancang dengan meletakkan komponen pembalik NOT di ujung terminal keluaran gerbang OR. Sirkuit ini hanya akan mengeluarkan sinyal bernilai 1 jika seluruh masukan bernilai 0. Nama gerbang logika gabungan ini adalah...',
+            o:[
+                'NAND',
+                'NOR',
+                'XNOR',
+                'XOR'
+            ],
+            a:'b',
+            exp:'Gerbang NOR merupakan kombinasi fungsional dari NOT-OR, yang mengembalikan nilai aktif (1) hanya ketika tidak ada satu pun nilai input yang aktif.'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Pada penghitungan aljabar biner lanjutan untuk alokasi memori buffer operasional, dilakukan perkalian data logika antara bilangan biner 101 dengan bilangan biner 011. Berapakah hasil perkalian biner yang diperoleh?',
+            o:[
+                '1001',
+                '1011',
+                '1111',
+                '1101'
+            ],
+            a:'c',
+            exp:'Biner 101 setara dengan 5 desimal, dan biner 011 setara dengan 3 desimal. Hasil perkalian desimalnya adalah 5 * 3 = 15. Angka desimal 15 dalam biner murni ditulis sebagai 1111.'
+        },
+        {
+            cat:'LOGIKA',
+            level:'hard',
+            weight:5,
+            q:'Dalam pemrosesan komputasi digital keamanan siber, sebuah gerbang kombinasi bertindak terbalik dari gerbang Exclusive OR (XOR). Gerbang ini akan memicu keluaran bernilai 1 hanya jika kedua terminal masukan memiliki kondisi logika yang persis seragam. Gerbang logika komposit ini dinamakan...',
+            o:[
+                'XNOR',
+                'NOR',
+                'NAND',
+                'XOR'
+            ],
+            a:'a',
+            exp:'Gerbang XNOR (Exclusive NOR) berfungsi menghasilkan nilai aktif 1 apabila kedua masukan berada pada level tegangan logika yang setara/identik.'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Sebuah terminal antarmuka jaringan membaca status enkripsi penyiaran data harian yang dilaporkan dalam bentuk deret bilangan biner 1010101. Berapakah kuantitas nilai desimal riil dari kode status tersebut?',
+            o:[
+                '81',
+                '85',
+                '83',
+                '87'
+            ],
+            a:'b',
+            exp:'Deret biner 1010101 ditranslasikan ke desimal melalui penjumlahan pembobotan: 64 + 16 + 4 + 1 = 85 desimal.'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Sistem pemantauan server mencatat kapasitas beban prosesor saat jam kerja sibuk berada pada level desimal 94. Guna melakukan kalkulasi pada tingkat kernel arsitektur, kode desimal 94 tersebut wajib dikonversi menjadi biner. Wujud biner yang tepat adalah...',
+            o:[
+                '1011110',
+                '1101110',
+                '1011101',
+                '1110010'
+            ],
+            a:'a',
+            exp:'Desimal 94 ditransformasikan ke biner dari penjumlahan nilai pangkat dua: 64 + 16 + 8 + 4 + 2. Konfigurasi penulisan bit yang sesuai adalah 1011110.'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Dalam tabel kebenaran dasar arsitektur sistem digital, berapakah representasi kuantitas desimal maksimum absolut yang dapat ditampung oleh kombinasi biner murni sepanjang 4 bit?',
+            o:[
+                '7',
+                '16',
+                '15',
+                '31'
+            ],
+            a:'c',
+            exp:'Kombinasi maksimal biner 4 bit adalah 1111 biner. Nilai desimalnya adalah penjumlahan (8 + 4 + 2 + 1) yang menghasilkan nilai tertinggi yaitu 15.'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Pada ekosistem sistem operasi komputer terdistribusi untuk pengarsipan, pengalamatan berkas didasarkan pada perhitungan biner. Berapakah nilai kuantitas desimal dari bilangan biner 111001?',
+            o:[
+                '55',
+                '59',
+                '57',
+                '61'
+            ],
+            a:'c',
+            exp:'Bilangan biner 111001 dikonversikan ke desimal dengan menghitung jumlah komponen aktif: 32 + 16 + 8 + 1 = 57 desimal.'
+        },
+        {
+            cat:'BINER',
+            level:'hard',
+            weight:5,
+            q:'Seorang administrator pangkalan data instansi memetakan konfigurasi hak akses folder arsip digital menggunakan kode desimal 121. Tentukan bentuk biner murni yang valid dari representasi desimal 121 tersebut...',
+            o:[
+                '1111001',
+                '1110101',
+                '1111011',
+                '1101101'
+            ],
+            a:'a',
+            exp:'Kuantitas desimal 121 diuraikan ke dalam barisan biner basis dua: 64 + 32 + 16 + 8 + 1. Penulisan barisan bit biner yang tepat adalah 1111001.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Dalam proses pengolahan data digital pelayanan internal, komputer mengubah teks laporan menjadi bentuk biner murni. Bilangan biner dari angka desimal 10 yang melambangkan status indeks arsip dasar adalah...',
+            o:[
+                '1001',
+                '1010',
+                '1100',
+                '1110'
+            ],
+            a:'b',
+            exp:'1010 = 8 + 2 = 10.'
+        }
+,
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Dalam arsitektur mikroprosesor, suatu unit register data sedang menampung representasi status dalam bentuk bilangan biner 1011. Nilai kuantitas desimal yang benar dari angka biner tersebut ketika diterjemahkan subsistem adalah...',
+            o:[
+                '9',
+                '10',
+                '11',
+                '12'
+            ],
+            a:'c',
+            exp:'1011 = (1×8) + (0×4) + (1×2) + (1×1) = 8 + 2 + 1 = 11.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Dalam sistem pengalamatan memory digital, setiap posisi bit memiliki nilai tertentu kelipatan dua dari kanan ke kiri. Nilai tempat tempat dari digit ketiga dari kanan pada bilangan biner murni melambangkan kuantitas...',
+            o:[
+                '2⁰',
+                '2¹',
+                '2²',
+                '2³'
+            ],
+            a:'c',
+            exp:'Urutan nilai biner dari kanan adalah: 2⁰ = 1, 2¹ = 2, 2² = 4, 2³ = 8. Digit ketiga dari kanan bernilai 2².'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Pada proses validasi sinkronisasi data antar modul pelaporan operasional, operator diminta menghitung hasil penjumlahan biner pendek berikut: 101 + 11 = ...',
+            o:[
+                '1000',
+                '1001',
+                '1010',
+                '1110'
+            ],
+            a:'a',
+            exp:'101 = 5, 11 = 3. 5 + 3 = 8. Dalam biner, 8 = 1000.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Dalam pelatihan nalar logika komputer dasar, operator diminta menentukan angka desimal dari bilangan biner status operasional 1101. Hasil kalkulasi desimal yang benar adalah...',
+            o:[
+                '11',
+                '12',
+                '13',
+                '14'
+            ],
+            a:'c',
+            exp:'1101 = 8 + 4 + 1 = 13.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Pada sistem validasi data logistik digital instansi, satu kelompok bit biner dapat dikonversikan menjadi angka desimal 7. Konfigurasi biner murni yang valid dari desimal 7 tersebut adalah...',
+            o:[
+                '0111',
+                '1010',
+                '1001',
+                '1111'
+            ],
+            a:'a',
+            exp:'0111 = 4 + 2 + 1 = 7.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Dalam rekayasa logika digital kontrol terminal, angka aktif atau 1 pada sistem bilangan biner umumnya digunakan oleh arsitektur mesin untuk mewakili kondisi dasar...',
+            o:[
+                'OFF',
+                'ERROR',
+                'NULL',
+                'ON'
+            ],
+            a:'d',
+            exp:'Dalam logika digital: 0 = OFF, 1 = ON.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Seorang operator administrasi diminta mengubah angka desimal indeks arsip 12 ke dalam bentuk bilangan biner murni. Hasil pemetaan bit yang benar adalah...',
+            o:[
+                '1010',
+                '1011',
+                '1100',
+                '1110'
+            ],
+            a:'c',
+            exp:'1100 = 8 + 4 = 12.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Dalam pengolahan data registrasi logistik harian komputer, operator diminta menentukan hasil konversi dari bilangan biner status 1001 ke bentuk desimal. Hasil kuantitas yang benar adalah...',
+            o:[
+                '7',
+                '8',
+                '9',
+                '10'
+            ],
+            a:'c',
+            exp:'1001 = 8 + 1 = 9.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Dalam sistem jaringan transmisi digital, arsitektur sirkuit hardware komputer hanya mengenali dua kondisi dasar tegangan listrik. Dua kondisi tersebut dimanfaatkan sistem untuk merepresentasikan logika...',
+            o:[
+                'Panas dan dingin',
+                'Besar dan kecil',
+                'Aktif dan tidak aktif',
+                'Cepat dan lambat'
+            ],
+            a:'c',
+            exp:'Komputer bekerja dengan dua kondisi logika: aktif (1) dan tidak aktif (0).'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Sistem database administrasi mencatat nomor identitas pengelompokan penugasan dalam bentuk desimal 20. Representasi bilangan biner murni dari angka desimal 20 adalah...',
+            o:[
+                '10100',
+                '10010',
+                '11000',
+                '11100'
+            ],
+            a:'a',
+            exp:'10100 = 16 + 4 = 20.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Dalam konversi penataan indeks data sistem digital, operator diminta menentukan nilai desimal riil dari susunan bit biner 1111. Hasil kuantitas desimal yang benar adalah...',
+            o:[
+                '13',
+                '14',
+                '15',
+                '16'
+            ],
+            a:'c',
+            exp:'1111 = 8 + 4 + 2 + 1 = 15.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Operator administrasi pusat diperintahkan menghitung operasi aritmatika internal bit harian server untuk kode biner: 110 + 10 = ...',
+            o:[
+                '1000',
+                '1001',
+                '1010',
+                '1110'
+            ],
+            a:'a',
+            exp:'110 = 6, 10 = 2. 6 + 2 = 8. Dalam biner menjadi 1000.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Dalam susunan bit data digital bertipe tunggal, posisi angka atau digit biner yang terletak di bagian paling kanan secara mutlak memiliki nilai dasar pangkat...',
+            o:[
+                '2³',
+                '2²',
+                '2¹',
+                '2⁰'
+            ],
+            a:'d',
+            exp:'Digit paling kanan pada biner selalu bernilai 2⁰ atau 1.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Ketika melakukan pemeliharaan data arsip elektronik, parameter server menunjukkan status kode biner 10101. Berapakah kuantitas desimal dari kode status tersebut?',
+            o:[
+                '19',
+                '20',
+                '21',
+                '22'
+            ],
+            a:'c',
+            exp:'10101 = 16 + 4 + 1 = 21.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Konversi bilangan siber otomatis pada pangkalan data instansi memetakan nomor urut desimal laporan pencatatan harian nomor 25. Bentuk bilangan biner yang valid adalah...',
+            o:[
+                '11001',
+                '10101',
+                '11100',
+                '10011'
+            ],
+            a:'a',
+            exp:'11001 = 16 + 8 + 1 = 25.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Dalam pengolahan data telemetri digital siber, pemanfaatan rangkaian kombinasi biner 0 dan 1 pada dasarnya difungsikan oleh kernel mesin untuk merepresentasikan...',
+            o:[
+                'Hanya teks',
+                'Hanya gambar',
+                'Seluruh bentuk data digital',
+                'Hanya angka matematika'
+            ],
+            a:'c',
+            exp:'Semua data digital diproses dalam bentuk biner.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Pada proses validasi akun login internal instansi, sistem mengenali kode otorisasi dalam bilangan biner 10000. Konversi desimal yang sah dari kode tersebut adalah...',
+            o:[
+                '8',
+                '12',
+                '16',
+                '32'
+            ],
+            a:'c',
+            exp:'10000 = 16. Karena posisi angka 1 berada pada nilai 2⁴.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Sistem penataan indeks inventaris barang elektronik mencatatkan kode kategori pada angka desimal 30. Wujud konversi bilangan biner dari angka desimal 30 tersebut adalah...',
+            o:[
+                '11110',
+                '11100',
+                '11010',
+                '10110'
+            ],
+            a:'a',
+            exp:'11110 = 16 + 8 + 4 + 2 = 30.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Dalam sistem enkripsi basis data administrasi personalia instansi, terdeteksi parameter token bit pembuka berkas bernilai 10110. Berapakah nilai kuantitas desimal dari token tersebut?',
+            o:[
+                '20',
+                '21',
+                '22',
+                '23'
+            ],
+            a:'c',
+            exp:'10110 = 16 + 4 + 2 = 22.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Operator administrasi jaringan diperintahkan melakukan kalkulasi bit penjumlahan dua data register internal hardware berikut: 111 + 1 = ...',
+            o:[
+                '1000',
+                '1001',
+                '1010',
+                '1111'
+            ],
+            a:'a',
+            exp:'111 = 7, 1 = 1. 7 + 1 = 8. Dalam biner menjadi 1000.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Dalam implementasi sirkuit logika siber pada sistem keamanan komputer pusat instansi, representasi angka biner 0 secara operasional digunakan untuk melambangkan kondisi...',
+            o:[
+                'Aktif',
+                'Menyala',
+                'Tidak aktif',
+                'Terhubung'
+            ],
+            a:'c',
+            exp:'Dalam logika digital: 0 = OFF / tidak aktif.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Sistem transmisi pesan radio sandi digital mencatat indikator kekuatan pancaran sinyal berada pada urutan biner 11010. Berapakah kuantitas nilai desimal riil dari kode pancaran tersebut?',
+            o:[
+                '24',
+                '25',
+                '26',
+                '27'
+            ],
+            a:'c',
+            exp:'11010 = 16 + 8 + 2 = 26.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Dalam rancangan sistem pengolahan pangkalan data digital, penulisan urutan nilai tempat bit biner jika dihitung bergerak dari arah kanan ke arah kiri adalah...',
+            o:[
+                '1, 2, 4, 8, 16',
+                '1, 3, 5, 7, 9',
+                '2, 4, 6, 8, 10',
+                '10, 20, 30, 40'
+            ],
+            a:'a',
+            exp:'Nilai tempat biner mengikuti pangkat dua: 1, 2, 4, 8, 16, dan seterusnya.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Sebuah token digital pembatasan waktu login operator otomatis dikonfigurasikan pada tingkat desimal 31. Wujud string biner murni dari desimal 31 tersebut adalah...',
+            o:[
+                '11111',
+                '11110',
+                '11011',
+                '10111'
+            ],
+            a:'a',
+            exp:'11111 = 16 + 8 + 4 + 2 + 1 = 31.'
+        },
+        {
+            cat:'BINER',
+            level:'medium',
+            weight:5,
+            q:'Dalam arsitektur kernel pengolahan data sistem siber, seluruh jenis file digital (teks, gambar, audio) wajib dikonversikan menjadi jajaran matriks bit biner. Alasan mendasar penerapan hal ini adalah...',
+            o:[
+                'Komputer hanya memahami logika digital dua keadaan listrik',
+                'Biner lebih mudah dibaca manusia secara langsung',
+                'Monitor tabung hanya dapat memproses data desimal',
+                'Keyboard fisik hanya mengenali susunan huruf'
+            ],
+            a:'a',
+            exp:'Komputer bekerja menggunakan logika digital berbasis 0 dan 1.'
+        }
+    ];
+
+    function shuffleOptions() {
+        questions.forEach(q => {
+            const correctText = q.o[q.a.charCodeAt(0) - 97];
+            q.o.sort(() => Math.random() - 0.5);
+            q.a = String.fromCharCode(97 + q.o.indexOf(correctText));
+        });
+    }
+
+    let currentIdx = 0;
+    const expiredDate = "2028-07-01";
+
+    function startQuiz() {
+        const today = new Date().toISOString().split('T')[0];
+        if (today > expiredDate) { alert("Masa berlaku link telah berakhir."); return; }
+        const name = document.getElementById('userNameInput').value.trim();
+        if (!name) { alert("Masukkan Nama Lengkap!"); return; }
+        pesertaName = name;
+        document.getElementById('login-overlay').style.display = 'none';
+        
+        shuffleOptions();
+        initQuiz();
+    }
+
+    function initQuiz() {
+        const container = document.getElementById('soalContainer');
+        const grid = document.getElementById('gridNav');
+        container.innerHTML = "";
+        grid.innerHTML = "";
+        questions.forEach((s, i) => {
+            const div = document.createElement('div');
+            div.className = 'q-wrapper';
+            div.id = `q${i}`;
+            let opts = s.o.map((opt, idx) => {
+                const char = String.fromCharCode(97 + idx);
+                return `<label><input type="radio" name="ans${i}" value="${char}" onchange="hAns(${i})"> ${char.toUpperCase()}. ${opt}</label>`;
+            }).join('');
+            div.innerHTML = `<div class="q-text">${i+1}. ${s.q}</div><div class="options">${opts}</div>`;
+            container.appendChild(div);
+
+            const btn = document.createElement('button');
+            btn.id = `nav${i}`; btn.innerText = i + 1;
+            btn.onclick = () => jump(i);
+            grid.appendChild(btn);
+        });
+        showSoal(0);
+    }
+
+    function hAns(idx) {
+        document.getElementById(`nav${idx}`).classList.add('done');
+        if (currentIdx < questions.length - 1) setTimeout(() => { move(1); }, 400);
+    }
+
+    function showSoal(idx) {
+        document.querySelectorAll('.q-wrapper').forEach(el => el.classList.remove('active'));
+        const target = document.getElementById(`q${idx}`);
+        if(target) target.classList.add('active');
+        
+        document.querySelectorAll('.nav-grid button').forEach(el => el.classList.remove('current'));
+        const navBtn = document.getElementById(`nav${idx}`);
+        if(navBtn) navBtn.classList.add('current');
+        
+        document.getElementById('prevBtn').disabled = (idx === 0);
+        document.getElementById('nextBtn').innerText = (idx === questions.length - 1) ? "SELESAI" : "LANJUT";
+        currentIdx = idx;
+    }
+
+    function move(step) {
+        if (currentIdx === questions.length - 1 && step === 1) { finishQuiz(); return; }
+        showSoal(currentIdx + step);
+    }
+
+    function jump(idx) { showSoal(idx); }
+
+    function finishQuiz() {
+        if (!confirm("Akhiri simulasi sekarang?")) return;
+        let sc = 0;
+        const b = document.getElementById('rekapBody');
+        b.innerHTML = "";
+        questions.forEach((s, i) => {
+            const sel = document.querySelector(`input[name="ans${i}"]:checked`);
+            const u = sel ? sel.value : null;
+            const isC = (u === s.a); if (isC) sc++;
+            const uT = u ? s.o[u.charCodeAt(0) - 97] : "-";
+            const cT = s.o[s.a.charCodeAt(0) - 97];
+            const r = b.insertRow();
+            r.innerHTML = `<td>${i+1}</td><td><strong>STUDI KASUS LOGIKA:</strong> ${s.q}<br><small>Jawaban Anda: (${u?u.toUpperCase():'-'}) ${uT} | Kunci: (${s.a.toUpperCase()}) ${cT}<br><em>Analisis Pembahasan: ${s.exp}</em></small></td><td class="${isC?'status-benar':'status-salah'}">${isC?'BENAR':'SALAH'}</td>`;
+        });
+        const fS = (sc / questions.length) * 100;
+        document.getElementById('scoreText').innerText = fS.toFixed(0);
+        document.getElementById('displayUserName').innerText = pesertaName.toUpperCase();
+        document.getElementById('soalContainer').style.display = 'none';
+        document.getElementById('navFooter').style.display = 'none';
+        document.getElementById('result-area').style.display = 'block';
+        window.scrollTo(0,0);
+    }
+
+    function downloadPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.text("HASIL SIMULASI CAT - REKAYASA LOGIKA & BILANGAN BINER", 10, 15);
+        doc.text("Nama Peserta: " + pesertaName.toUpperCase() + " | Skor Akhir Ujian: " + document.getElementById('scoreText').innerText, 10, 25);
+        const rs = [];
+        questions.forEach((s, i) => {
+            const sel = document.querySelector(`input[name="ans${i}"]:checked`);
+            const isC = (sel && sel.value === s.a);
+            rs.push([i+1, s.q.substring(0, 50) + "...", isC ? "BENAR" : "SALAH"]);
+        });
+        doc.autoTable({ startY: 35, head: [['No', 'Analisis Kasus Sinyal/Bit', 'Status Evaluasi']], body: rs });
+        doc.save(`Hasil_CAT_Biner_Advanced_${pesertaName}.pdf`);
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>TRYOUT SIMULASI CAT UJI KOMPUTER</title>
+
+<link rel="dns-prefetch" href="//fonts.googleapis.com">
+<link rel="dns-prefetch" href="//fonts.gstatic.com">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:#f1f5f9;
+min-height:100vh;
+overflow-x:hidden;
+color:#0f172a;
+}
+
+.hidden{
+display:none !important;
+}
+
+#loadingScreen{
+position:fixed;
+inset:0;
+background:#ffffff;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+z-index:99999;
+}
+
+.loader{
+width:60px;
+height:60px;
+border-radius:50%;
+border:5px solid rgba(15,23,42,.1);
+border-top:5px solid #0f172a;
+animation:spin .8s linear infinite;
+margin-bottom:18px;
+}
+
+@keyframes spin{
+100%{ transform:rotate(360deg); }
+}
+
+.center-page{
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+.glass{
+background:#ffffff;
+border:1px solid #cbd5e1;
+box-shadow:0 10px 25px -5px rgba(0,0,0,.1);
+}
+
+.login-card{
+width:100%;
+max-width:450px;
+padding:40px;
+border-radius:25px;
+text-align:center;
+animation:fade .5s ease;
+}
+
+@keyframes fade{
+from{ opacity:0; transform:translateY(20px); }
+to{ opacity:1; transform:translateY(0); }
+}
+
+.login-card h1{
+font-size:28px;
+margin-bottom:12px;
+color:#0f172a;
+}
+
+.subtitle{
+opacity:.8;
+margin-bottom:30px;
+color:#475569;
+}
+
+input{
+width:100%;
+padding:15px;
+border:1px solid #cbd5e1;
+outline:none;
+border-radius:14px;
+margin-bottom:20px;
+font-size:15px;
+background:#f8fafc;
+color:#0f172a;
+}
+
+input:focus{
+border-color:#2196f3;
+background:#ffffff;
+}
+
+button{
+border:none;
+cursor:pointer;
+transition:.3s;
+}
+
+.login-btn{
+width:100%;
+padding:15px;
+background:#2196f3;
+color:white;
+border-radius:14px;
+font-size:16px;
+font-weight:600;
+}
+
+.login-btn:hover{
+transform:translateY(-3px);
+background:#1e88e5;
+}
+
+#dashboard{
+padding:30px;
+}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:20px;
+flex-wrap:wrap;
+margin-bottom:30px;
+border-bottom:2px solid #e2e8f0;
+padding-bottom:20px;
+}
+
+.top-right{
+display:flex;
+align-items:center;
+gap:15px;
+flex-wrap:wrap;
+}
+
+.count-box{
+padding:15px 20px;
+border-radius:15px;
+background:#cbd5e1;
+color:#0f172a;
+font-weight:600;
+}
+
+.logout-btn{
+padding:14px 20px;
+background:#f44336;
+color:white;
+border-radius:12px;
+font-weight:500;
+}
+
+.menu-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+gap:20px;
+}
+
+.menu-card{
+padding:35px 20px;
+border-radius:22px;
+text-align:center;
+font-weight:600;
+font-size:17px;
+cursor:pointer;
+transition:.25s;
+background:linear-gradient(135deg,#0b2447,#19376d);
+border:1px solid rgba(255,255,255,.1);
+color:#ffffff;
+box-shadow:0 10px 20px rgba(11,36,71,.15);
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+gap:5px;
+}
+
+.menu-card small{
+font-size:11px;
+color:rgba(255,255,255,.7);
+letter-spacing:.5px;
+text-transform:uppercase;
+font-weight:400;
+}
+
+.menu-card:hover{
+transform:translateY(-5px);
+background:linear-gradient(135deg,#19376d,#254b8c);
+}
+
+.popup{
+position:fixed;
+top:30px;
+right:30px;
+background:#0f172a;
+color:white;
+padding:18px 24px;
+border-left:5px solid #2196f3;
+border-radius:14px;
+z-index:9999;
+}
+
+footer{
+text-align:center;
+padding:40px 30px;
+color:#64748b;
+font-size:14px;
+border-top:1px solid #e2e8f0;
+margin-top:40px;
+}
+
+@media(max-width:768px){
+.login-card{ padding:30px 22px; }
+.login-card h1{ font-size:23px; }
+#dashboard{ padding:20px; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="loadingScreen" style="display: none;">
+<div class="loader"></div>
+<h3 style="color:#0f172a;font-weight:600;">Menghubungkan ke Sistem...</h3>
+</div>
+
+<section id="loginPage" class="center-page">
+<div class="glass login-card">
+<h1>TRYOUT SIMULASI CAT UJI KOMPUTER</h1>
+<p class="subtitle">PERSONA RESEARCH & CONSULTING</p>
+<input type="password" id="passwordInput" placeholder="Masukkan Password">
+<button class="login-btn" id="loginBtn">LOGIN</button>
+</div>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="topbar">
+<div>
+<h2>TRYOUT MENU – PAKET REGULER</h2>
+<p id="welcomeText" style="color:#475569;margin-top:4px;"></p>
+</div>
+<div class="top-right">
+<div class="count-box" id="countdown">Loading...</div>
+<button class="logout-btn" id="logoutBtn">Logout</button>
+</div>
+</div>
+
+<div class="menu-grid">
+<div class="menu-card pdf-card" data-link="Materi_Lengkap_Biner.pdf">
+<span>📖 BUKU SAKU BINER</span>
+<small>Materi & Teori Dasar</small>
+</div>
+<div class="menu-card" data-link="uji_komputer_1.html">
+<span>UJI KOMPUTER MIX 1</span>
+<small>Office & Administrasi Digital</small>
+</div>
+<div class="menu-card" data-link="uji_komputer_2.html">
+<span>UJI KOMPUTER MIX 2</span>
+<small>Office & Administrasi Digital</small>
+</div>
+<div class="menu-card" data-link="words_studikasus_1.html">
+<span>MS WORDS SERI 1</span>
+<small>Advanced & Tata Naskah</small>
+</div>
+<div class="menu-card" data-link="words_studikasus_2.html">
+<span>MS WORDS SERI 2</span>
+<small>Administrasi Dinas</small>
+</div>
+<div class="menu-card" data-link="words_studikasus_3.html">
+<span>MS WORDS SERI 3</span>
+<small>Tingkat Pakar Dokumentasi</small>
+</div>
+<div class="menu-card" data-link="excel_studikasus_1.html">
+<span>MS EXCEL SERI 1</span>
+<small>Antarmuka & Statistik Dasar</small>
+</div>
+<div class="menu-card" data-link="excel_studikasus_2.html">
+<span>MS EXCEL SERI 2</span>
+<small>String & Logika Optimasi</small>
+</div>
+<div class="menu-card" data-link="excel_studikasus_3.html">
+<span>MS EXCEL SERI 3</span>
+<small>Pakar Integrasi Lookup</small>
+</div>
+<div class="menu-card" data-link="ppt_studikasus_1.html">
+<span>POWER POINT SERI 1</span>
+<small>Administrasi & Slide Master</small>
+</div>
+<div class="menu-card" data-link="ppt_studikasus_2.html">
+<span>POWER POINT SERI 2</span>
+<small>Visual Data & Multimedia</small>
+</div>
+<div class="menu-card" data-link="ppt_studikasus_3.html">
+<span>POWER POINT SERI 3</span>
+<small>Pakar Dinamika Interaktivitas</small>
+</div>
+<div class="menu-card" data-link="intenet_studikasus_1.html">
+<span>INTERNET & NETWORK 1</span>
+<small>Infrastruktur & Ops Digital</small>
+</div>
+<div class="menu-card" data-link="intenet_studikasus_2.html">
+<span>INTERNET & NETWORK 2</span>
+<small>Keamanan Siber Lapangan</small>
+</div>
+<div class="menu-card" data-link="biner_1.html">
+<span>SISTEM BINER SERI 1</span>
+<small>Paket Khusus Konversi Bit</small>
+</div>
+<div class="menu-card" data-link="biner_2.html">
+<span>SISTEM BINER SERI 2</span>
+<small>Logika Operasional Digital</small>
+</div>
+<div class="menu-card" data-link="biner_3.html">
+<span>SISTEM BINER SERI 3</span>
+<small>Logika Berantai & Subnetting</small>
+</div>
+</div>
+</section>
+
+<div id="popup" class="popup hidden"></div>
+
+<footer>
+© PERSONA RESEARCH & CONSULTING
+</footer>
+
+<script>
+// URL Google Apps Script Web App Baru
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxXC1m2C3j5RyBg9uNNjdcB7WZpSntBT_F_AcOv0mtfluMdxLhHyCp4N3pQi8mEeuZy/exec";
+
+// Kumpulan 50 Password Resmi berakhiran PRC
+const passwordList = [
+"A7B9PRC", "K2W5PRC", "M9R3PRC", "X8Q1PRC", "L4P7PRC",
+"J3N6PRC", "H5T2PRC", "V1Z8PRC", "F6Y3PRC", "D2G9PRC",
+"B4X7PRC", "N1V8PRC", "P9K2PRC", "R3M6PRC", "T5J2PRC",
+"Z8W1PRC", "Y3F6PRC", "G9D2PRC", "C4X8PRC", "W1V7PRC",
+"Q8R3PRC", "L2P9PRC", "K6M4PRC", "J7N3PRC", "H2T5PRC",
+"F9Y1PRC", "D4G6PRC", "B8X2PRC", "N3V9PRC", "P1K7PRC",
+"S5A2PRC", "U9E1PRC", "C3H7PRC", "E8T2PRC", "G4W6PRC",
+"L9K1PRC", "X2Y7PRC", "M5N3PRC", "R8P4PRC", "V3Z9PRC",
+"F1B7PRC", "D9H2PRC", "J4K6PRC", "T2W8PRC", "Q5M1PRC",
+"A3B9PRC", "N7P2PRC", "K4X8PRC", "R1Z7PRC", "H9F3PRC"
+];
+
+const loginBtn = document.getElementById("loginBtn");
+const passwordInput = document.getElementById("passwordInput");
+const loginPage = document.getElementById("loginPage");
+const dashboard = document.getElementById("dashboard");
+const popup = document.getElementById("popup");
+const welcomeText = document.getElementById("welcomeText");
+const countdown = document.getElementById("countdown");
+const loadingScreen = document.getElementById("loadingScreen");
+
+function getDeviceId(){
+const rawData = [
+navigator.userAgent, navigator.platform, navigator.language,
+screen.width, screen.height, window.devicePixelRatio,
+Intl.DateTimeFormat().resolvedOptions().timeZone,
+navigator.hardwareConcurrency || "cpu"
+].join("###");
+return generateHash(rawData);
+}
+
+function generateHash(str){
+let hash = 0;
+for(let i=0;i<str.length;i++){
+hash=((hash<<5)-hash)+str.charCodeAt(i);
+hash|=0;
+}
+return "PRC-"+Math.abs(hash);
+}
+
+function showPopup(text){
+popup.innerText=text;
+popup.classList.remove("hidden");
+setTimeout(()=>{ popup.classList.add("hidden"); },2500);
+}
+
+loginBtn.addEventListener("click",loginSystem);
+
+async function loginSystem(){
+const input = passwordInput.value.trim();
+if(!passwordList.includes(input)){
+showPopup("Password salah.");
+return;
+}
+
+loadingScreen.style.display = "flex";
+const deviceId = getDeviceId();
+
+try {
+const response = await fetch(`${SCRIPT_URL}?password=${input}&deviceId=${deviceId}`);
+const result = await response.json();
+
+if(result.status === "success"){
+localStorage.setItem("loggedInUser", input);
+localStorage.setItem("userFirstLogin", result.firstLogin);
+showPopup("Login berhasil.");
+openDashboard(input, result.firstLogin);
+} else {
+showPopup(result.message);
+loadingScreen.style.display = "none";
+}
+} catch (error) {
+showPopup("Gagal sinkronisasi data online. Pastikan Web App Script aktif.");
+loadingScreen.style.display = "none";
+}
+}
+
+function openDashboard(user, firstLoginTime){
+loginPage.classList.add("hidden");
+dashboard.classList.remove("hidden");
+loadingScreen.style.display = "none";
+welcomeText.innerHTML=`Login sebagai: <b>${user}</b>`;
+startCountdown(Number(firstLoginTime));
+}
+
+let countdownInterval=null;
+function startCountdown(firstLoginTime){
+clearInterval(countdownInterval);
+countdownInterval=setInterval(()=>{
+const end = firstLoginTime + (30*24*60*60*1000);
+const diff = end - Date.now();
+
+if(diff <= 0){
+countdown.innerText="Expired";
+clearInterval(countdownInterval);
+localStorage.clear();
+setTimeout(()=>{ location.reload(); }, 2000);
+return;
+}
+
+const days=Math.floor(diff/(1000*60*60*24));
+const hours=Math.floor((diff/(1000*60*60))%24);
+const minutes=Math.floor((diff/(1000*60))%60);
+countdown.innerText=`${days}H ${hours}J ${minutes}M`;
+},1000);
+}
+
+const loggedUser = localStorage.getItem("loggedInUser");
+const localFirstLogin = localStorage.getItem("userFirstLogin");
+if(loggedUser && localFirstLogin && passwordList.includes(loggedUser)){
+openDashboard(loggedUser, localFirstLogin);
+}
+
+document.getElementById("logoutBtn").addEventListener("click",()=>{
+localStorage.clear();
+location.reload();
+});
+
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("keydown",e=>{
+if(e.key==="F12"||(e.ctrlKey&&e.shiftKey&&e.key==="I")||(e.ctrlKey&&e.key==="u")){
+e.preventDefault();
+}
+});
+
+document.querySelectorAll(".menu-card").forEach(card=>{
+card.addEventListener("click",()=>{
+const target=card.getAttribute("data-link");
+if(target) window.location.href=target;
+});
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMULASI CAT TKK KOMPUTER – REKAYASA LOGIKA BERANTAI & JARINGAN DIGITAL - Persona Research & Consulting</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root { --gold: #D4AF37; --ivory: #FFFFF0; --black: #000000; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--ivory); color: var(--black); margin: 0; padding: 10px; line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; user-select: none; -webkit-user-select: none; }
+        .container { max-width: 900px; background: white; margin: auto; padding: 25px; border-radius: 10px; border-top: 8px solid var(--black); box-shadow: 0 4px 20px rgba(0,0,0,0.15); flex: 1; display: flex; flex-direction: column; }
+        .header { text-align: center; border-bottom: 3px double var(--gold); margin-bottom: 20px; padding-bottom: 15px; }
+        .header h2 { margin: 0; font-size: 1.4em; font-weight: 900; text-transform: uppercase; color: var(--black); letter-spacing: 1px; }
+        #login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--black); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+        .login-box { background: white; padding: 50px 60px; border-radius: 15px; text-align: center; border-top: 8px solid var(--gold); width: 95%; max-width: 750px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .login-box h2 { font-size: 1.8em; margin-bottom: 10px; white-space: nowrap; }
+        .login-box input { width: 100%; padding: 18px; margin: 25px 0; border: 2px solid #ddd; border-radius: 8px; font-size: 1.2em; text-align: center; font-weight: bold; }
+        .q-wrapper { display: none; width: 100%; }
+        .q-wrapper.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .q-text { color: #1a1a1a; font-weight: 600; font-size: 1.1em; margin-bottom: 20px; border-left: 5px solid var(--gold); padding-left: 15px; text-align: justify; }
+        .options { display: grid; gap: 10px; }
+        .options label { display: flex; align-items: center; padding: 15px; background: #f9f9f9; border: 1.5px solid #eee; border-radius: 10px; cursor: pointer; transition: 0.2s; }
+        .options label:hover { background: #fffcf0; border-color: var(--gold); }
+        .options input { margin-right: 15px; transform: scale(1.4); accent-color: var(--black); }
+        .nav-footer { margin-top: 40px; padding-top: 20px; border-top: 2px solid #eee; }
+        .nav-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-bottom: 20px; }
+        .nav-grid button { padding: 8px 0; border: 1px solid #ddd; background: white; cursor: pointer; border-radius: 5px; }
+        .nav-grid button.done { background: var(--black); color: white; }
+        .nav-grid button.current { border: 2px solid var(--gold); font-weight: bold; }
+        .btn-action { background: var(--black); color: white; border: none; padding: 18px 40px; font-weight: bold; cursor: pointer; border-radius: 8px; text-transform: uppercase; transition: 0.3s; font-size: 1.1em; }
+        .btn-action:hover { background: var(--gold); }
+        #result-area { display: none; text-align: center; }
+        .score-val { font-size: 5em; font-weight: 900; color: var(--black); }
+        .rekap-table { width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 0.85em; text-align: left; }
+        .rekap-table th, .rekap-table td { border: 1px solid #ddd; padding: 12px; }
+        .status-benar { color: green; font-weight: bold; }
+        .status-salah { color: red; font-weight: bold; }
+        .page-footer { text-align: center; padding: 20px; font-size: 0.9em; color: var(--black); font-weight: bold; }
+    </style>
+</head>
+<body oncontextmenu="return false" oncopy="return false" oncut="return false" onkeydown="return (event.keyCode != 123)">
+
+<div id="login-overlay">
+    <div class="login-box">
+        <h2 style="margin:0;">PERSONA RESEARCH & CONSULTING</h2>
+        <h3 style="color: var(--gold); margin-top:10px; letter-spacing: 2px;">SIMULASI UJI KOMPUTER - SERI 3</h3>
+        <p style="font-size: 1.1em;">REKAYASA LOGIKA BERANTAI & JARINGAN DIGITAL (SUPER HOTS)</p>
+        <input type="text" id="userNameInput" placeholder="MASUKKAN NAMA LENGKAP PESERTA..." autocomplete="off">
+        <button class="btn-action" onclick="startQuiz()">MULAI SIMULASI</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h2>PERSONA RESEARCH & CONSULTING</h2>
+        <small style="color: var(--gold); font-weight: bold; letter-spacing: 1px;">SISTEM PAKAR: LOGIKA BERANTAI, SUBNETTING BINER & INTERLOK DIGITAL</small>
+    </div>
+
+    <form id="quizForm">
+        <div id="soalContainer"></div>
+        <div id="result-area">
+            <h3 id="displayUserName" style="color:var(--gold);"></h3>
+            <h2>SKOR AKHIR ANDA</h2>
+            <div class="score-val" id="scoreText">0</div>
+            <button type="button" class="btn-action" onclick="downloadPDF()">UNDUH HASIL (PDF)</button>
+            <div style="overflow-x: auto;">
+                <table class="rekap-table">
+                    <thead><tr><th>No</th><th>Analisis Situasi & Pembahasan Mendalam</th><th>Status</th></tr></thead>
+                    <tbody id="rekapBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+
+    <div class="nav-footer" id="navFooter">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+            <button class="btn-action" id="prevBtn" onclick="move(-1)" disabled>KEMBALI</button>
+            <button class="btn-action" id="nextBtn" onclick="move(1)">LANJUT</button>
+        </div>
+        <div class="nav-grid" id="gridNav"></div>
+    </div>
+</div>
+
+<footer class="page-footer">Persona Research & Consulting | Hotline: 0877 4251 5786</footer>
+
+<script>
+    let pesertaName = "";
+    
+    let questions = [
+        {
+            cat:'LOGIKA',
+            level:'pakar',
+            weight:5,
+            q:'Sistem interlok pada ruang penyimpanan berkas rahasia dikontrol oleh sirkuit kombinasi berantai dengan tiga sakelar otorisasi (A, B, dan C). Alurnya adalah sakelar A dan sakelar B terhubung ke gerbang AND, kemudian hasil keluaran dari gerbang AND tersebut dimasukkan ke dalam gerbang XOR bersama dengan sakelar C sebagai masukan kedua. Agar pintu brankas dapat terbuka (Keluaran Akhir bernilai 1), manakah kombinasi kondisi sakelar (A - B - C) yang harus dipenuhi oleh petugas?',
+            o:[
+                '1 - 1 - 1',
+                '1 - 1 - 0',
+                '0 - 1 - 0',
+                '1 - 0 - 0'
+            ],
+            a:'b',
+            exp:'Jika A=1 dan B=1, keluaran gerbang AND adalah 1. Ketika dimasukkan ke gerbang XOR bersama C=0, maka input XOR adalah (1 dan 0), menghasilkan keluaran akhir 1 (terbuka). Jika C=1, maka XOR menerima (1 dan 1) yang menghasilkan 0.'
+        },
+        {
+            cat:'NETWORKING',
+            level:'pakar',
+            weight:5,
+            q:'Seorang operator administrasi sedang memecahkan masalah konektivitas pada sebuah segmen jaringan lokal komputer pelayanan. Protokol jaringan menyatakan bahwa subnet mask yang digunakan memiliki octet terakhir dalam bentuk desimal 240. Untuk melakukan pemetaan rute biner tingkat rendah di sistem operasi, operator harus mencari representasi biner 8-bit yang tepat dari desimal 240 tersebut. Wujud binernya adalah...',
+            o:[
+                '11111100',
+                '11111000',
+                '11110000',
+                '11100000'
+            ],
+            a:'c',
+            exp:'Desimal 240 diperoleh dari penjumlahan bobot bit berpangkat: 128 + 64 + 32 + 16 = 240. Bentuk representasi biner 8-bit yang sesuai adalah empat bit pertama aktif (11110000).'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Sistem pengolahan kata teks pada arsitektur server lokal menyimpan karakter alfabetis berdasarkan nilai desimal standar tertentu. Karakter huruf pembuka untuk kode otorisasi pimpinan memiliki nilai desimal 67. Manakah representasi biner 8-bit yang setara dengan nilai karakter desimal 67 tersebut?',
+            o:[
+                '01000011',
+                '01000101',
+                '01000111',
+                '00100011'
+            ],
+            a:'a',
+            exp:'Nilai desimal 67 diuraikan menjadi komponen pangkat dua: 64 + 2 + 1. Di dalam susunan register 8-bit, kondisi tersebut dituliskan secara presisi sebagai 01000011.'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Dalam operasi kalkulasi penyesuaian alokasi memori buffer pengiriman data taktis, subsistem komputer menjalankan operasi aritmatika penjumlahan berantai biner 8-bit antara bilangan 00101101 dan bilangan 00011110. Berapakah hasil kuantitas desimal akhir yang terbentuk setelah operasi tersebut dieksekusi?',
+            o:[
+                '71',
+                '73',
+                '75',
+                '77'
+            ],
+            a:'c',
+            exp:'Biner 00101101 = 45 desimal, dan biner 00011110 = 30 desimal. Operasi penjumlahan desimalnya adalah 45 + 30 = 75 desimal.'
+        },
+        {
+            cat:'LOGIKA',
+            level:'pakar',
+            weight:5,
+            q:'Sebuah sirkuit logika pengaman otomatis dirancang menggunakan kombinasi dua tingkat gerbang. Tingkat pertama menggabungkan input X dan Y ke dalam gerbang OR, kemudian hasil keluarannya langsung dihubungkan ke salah satu terminal input gerbang NAND bersama dengan input Z sebagai terminal input keduanya. Jika kondisi awal adalah X = 0, Y = 0, dan Z = 1, berapakah nilai logika keluaran akhir sirkuit tersebut?',
+            o:[
+                '0',
+                '1',
+                'Kondisi Error',
+                'Tidak Konstan'
+            ],
+            a:'b',
+            exp:'Input X=0 dan Y=0 masuk gerbang OR menghasilkan 0. Sinyal 0 ini masuk ke gerbang NAND bersama Z=1. Gerbang NAND dengan input (0 dan 1) akan membalikkan hasil perkalian logikanya (0 * 1 = 0 dibalik menjadi 1). Maka output akhir adalah 1.'
+        },
+        {
+            cat:'NETWORKING',
+            level:'pakar',
+            weight:5,
+            q:'Saat memeriksa konfigurasi identitas komputer dalam jaringan lokal, operator menemukan bahwa komputer logistik memiliki IP Address dengan octet terakhir bernilai biner 00101000. Agar operator dapat mencatat alamat tersebut ke dalam buku kendali administrasi manual, berapakah nilai desimal dari octet terakhir IP tersebut?',
+            o:[
+                '32',
+                '36',
+                '40',
+                '44'
+            ],
+            a:'c',
+            exp:'Biner 00101000 dihitung konversinya dari posisi bit aktif: bit berbobot 32 dan bit berbobot 8 aktif. Total penjumlahan: 32 + 8 = 40 desimal.'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Sistem pemantauan integritas data mencatat log aktivitas dalam kode biner 8-bit berformat komplemen. Pada baris data keamanan pintu, terbaca string bit 10010110. Jika sistem mengonversi string bit tersebut menjadi kuantitas desimal reguler murni (tanpa tanda), berapakah kuantitas desimal yang akan ditampilkan di layar?',
+            o:[
+                '148',
+                '150',
+                '152',
+                '154'
+            ],
+            a:'b',
+            exp:'String bit 10010110 dikonversi dengan menjumlahkan seluruh bobot bit aktif berdasarkan posisinya: 128 + 16 + 4 + 2 = 150 desimal.'
+        },
+        {
+            cat:'LOGIKA',
+            level:'pakar',
+            weight:5,
+            q:'Sirkuit pengontrol kamera pengawas digital menggunakan skema gerbang kombinasi berantai terbalik. Masukan jalur kontrol gerbang utama (M dan N) dimasukkan ke dalam gerbang XOR, kemudian hasil keluaran dari gerbang XOR tersebut dilewatkan ke sebuah gerbang NOT (Inverter). Karakteristik sirkuit gabungan ini secara fungsional setara dengan...',
+            o:[
+                'Gerbang NAND',
+                'Gerbang NOR',
+                'Gerbang XNOR',
+                'Gerbang AND'
+            ],
+            a:'c',
+            exp:'Gerbang XOR yang keluarannya dibalik secara total oleh gerbang NOT akan membentuk karakteristik fungsi gerbang XNOR (Exclusive NOR).'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Pada sistem transmisi radio komunikasi digital internal, dilakukan operasi pengurangan bit aritmatika biner 8-bit untuk memvalidasi paket pertukaran arsip. Jika bilangan 01000000 dikurangi dengan bilangan 00001011, berapakah sisa kuantitas hasil desimal dari operasi tersebut?',
+            o:[
+                '51',
+                '53',
+                '55',
+                '57'
+            ],
+            a:'b',
+            exp:'Biner 01000000 setara dengan 64 desimal, dan biner 00001011 setara dengan 11 desimal. Hasil operasi pengurangan desimalnya adalah 64 - 11 = 53 desimal.'
+        },
+        {
+            cat:'NETWORKING',
+            level:'pakar',
+            weight:5,
+            q:'Seorang teknisi siber jaringan membagi area interlok data server menjadi beberapa subnet menggunakan pembatasan bit nalar. Nilai subnetting yang dikonfigurasikan pada hardware router memiliki octet penutup dalam kode biner yaitu 11100000. Berapakah kuantitas desimal penutup mask tersebut yang harus diinput teknisi pada panel admin?',
+            o:[
+                '192',
+                '224',
+                '240',
+                '248'
+            ],
+            a:'b',
+            exp:'Kode biner 11100000 memiliki tiga bit pertama bernilai aktif. Penjumlahan bobot pangkat duanya adalah 128 + 64 + 32 = 224 desimal.'
+        },
+        {
+            cat:'LOGIKA',
+            level:'pakar',
+            weight:5,
+            q:'Dalam implementasi arsitektur otomasi gedung pusat pengendali, sakelar pintu darurat dikendalikan oleh tiga parameter input logis (A, B, dan C). Alurnya: input A dan B digabungkan melalui gerbang NAND, kemudian hasilnya dimasukkan ke gerbang OR bersama dengan input C. Agar sistem memicu kondisi AMAN (Keluaran Akhir bernilai 0), manakah kombinasi input (A - B - C) yang wajib diset?',
+            o:[
+                '1 - 1 - 0',
+                '1 - 0 - 0',
+                '0 - 1 - 0',
+                '0 - 0 - 1'
+            ],
+            a:'a',
+            exp:'Jika A=1 dan B=1 masuk gerbang NAND, hasilnya adalah 0 (karena 1*1=1 dibalik menjadi 0). Sinyal 0 ini masuk gerbang OR bersama C=0, menghasilkan keluaran akhir 0 (kondisi aman yang diminta).'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Sistem konversi teks otomatis pangkalan data membaca karakter tanda baca khusus dalam log laporan yang bernilai desimal 93. Untuk mengamankan log arsip pada tingkat enkripsi biner 8-bit, wujud susunan bit yang valid dari nilai desimal 93 tersebut adalah...',
+            o:[
+                '01011101',
+                '01011011',
+                '01101101',
+                '01011111'
+            ],
+            a:'a',
+            exp:'Angka desimal 93 ditransformasikan ke biner dari komponen penambah: 64 + 16 + 8 + 4 + 1. Wujud susunan bit 8-bit yang tepat adalah 01011101.'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Pada modul kalkulasi kontrol pengolahan pangkalan data harian personel, terjadi pemrosesan bit perkalian data biner bitwise tingkat rendah antara bilangan biner 3-bit yaitu 110 dengan bilangan biner 011. Berapakah wujud biner akhir yang terbentuk dari perkalian tersebut?',
+            o:[
+                '10010',
+                '10100',
+                '11010',
+                '10000'
+            ],
+            a:'a',
+            exp:'Biner 110 bernilai 6 desimal, dan biner 011 bernilai 3 desimal. Hasil perkalian matematika desimalnya adalah 6 * 3 = 18 desimal. Angka desimal 18 dalam bentuk biner adalah 10010.'
+        },
+        {
+            cat:'LOGIKA',
+            level:'pakar',
+            weight:5,
+            q:'Sebuah unit pemroses data enkripsi digital menggunakan kombinasi sirkuit berantai tiga tingkat. Tingkat pertama menggabungkan input ke gerbang XOR, lalu hasilnya dilewatkan ke gerbang NOT, dan hasil akhirnya dimasukkan ke gerbang AND bersama dengan parameter kontrol utama eksternal. Skema rangkaian interlok bertingkat ini dirancang untuk tujuan utama...',
+            o:[
+                'Menyederhanakan jalur transmisi data nirkabel',
+                'Melakukan validasi keseragaman kondisi bit data rahasia',
+                'Mempercepat pencetakan dokumen digital laporan harian',
+                'Meningkatkan kapasitas memori RAM penyimpanan sementara'
+            ],
+            a:'b',
+            exp:'Kombinasi XOR diikuti NOT membentuk fungsi XNOR yang mendeteksi keseragaman bit (bernilai 1 jika input sama). Hasilnya kemudian disaring gerbang AND bersama parameter kontrol.'
+        },
+        {
+            cat:'NETWORKING',
+            level:'pakar',
+            weight:5,
+            q:'Dalam analisis pemecahan masalah jaringan log komunikasi antar komputer pelayanan, operator menemukan parameter pembagian subnetmask memiliki nilai biner 11111000 pada octet terakhirnya. Berapakah kuantitas nilai desimal mask tersebut yang membatasi jumlah alokasi alamat komputer?',
+            o:[
+                '240',
+                '248',
+                '252',
+                '254'
+            ],
+            a:'b',
+            exp:'Biner 11111000 memiliki lima bit bernilai aktif di awal posisi. Penjumlahan bobot nilainya adalah 128 + 64 + 32 + 16 + 8 = 248 desimal.'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Sebuah file berkas laporan taktis yang telah dikompresi menunjukkan ukuran alokasi ruang penyimpanan data tepat sebesar 32 Byte data murni. Berapakah total jumlah kapasitas bit internal dasar yang menyusun keseluruhan ukuran file laporan taktis tersebut?',
+            o:[
+                '128 bit',
+                '256 bit',
+                '512 bit',
+                '1024 bit'
+            ],
+            a:'b',
+            exp:'Kapasitas dihitung dari aturan dasar komputasi digital: 1 Byte = 8 bit. Maka untuk ukuran berkas sebesar 32 Byte, total bit yang bekerja adalah 32 * 8 = 256 bit.'
+        },
+        {
+            cat:'LOGIKA',
+            level:'pakar',
+            weight:5,
+            q:'Sistem interlok keamanan elektronik brankas arsip diatur menggunakan sirkuit logika berantai gabungan. Sinyal sensor otorisasi biometric (A) dan kode PIN digital (B) dihubungkan ke gerbang NAND, kemudian hasil keluaran gerbang NAND tersebut digabungkan ke gerbang XOR bersama dengan sinyal kunci fisik otomatis (C). Jika kondisi input yang masuk adalah A = 1, B = 0, dan C = 1, berapakah status nilai logika keluaran akhir sirkuit?',
+            o:[
+                '0',
+                '1',
+                'Kondisi Hang',
+                'Sinyal Terputus'
+            ],
+            a:'a',
+            exp:'Input A=1 dan B=0 masuk gerbang NAND menghasilkan keluaran 1 (karena 1*0=0 dibalik menjadi 1). Sinyal 1 ini masuk gerbang XOR bersama C=1. Gerbang XOR dengan input seragam (1 dan 1) secara matematis menghasilkan keluaran akhir 0.'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Dalam proses pengemasan paket data digital arsip pimpinan, sistem menggunakan indeks pengalamatan memori biner 8-bit. Log sistem melaporkan penempatan berkas berada pada alamat desimal 109. Manakah bentuk susunan bit biner yang presisi dari alamat desimal 109 tersebut?',
+            o:[
+                '01101101',
+                '01101011',
+                '01110101',
+                '01101111'
+            ],
+            a:'a',
+            exp:'Angka desimal 109 diuraikan berdasarkan bobot basis dua: 64 + 32 + 8 + 4 + 1. Di dalam format register 8-bit, nilai ini direpresentasikan sebagai 01101101.'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Pada sistem pemrosesan enkripsi transmisi telemetri siber tingkat rendah, terjadi operasi aritmatika pembagian biner antara bilangan biner 100100 dengan bilangan biner 000110. Berapakah wujud kuantitas hasil desimal yang akan dieksekusi sistem setelah operasi pembagian selesai?',
+            o:[
+                '4',
+                '6',
+                '8',
+                '10'
+            ],
+            a:'b',
+            exp:'Bilangan biner 100100 setara dengan 36 desimal, dan biner 000110 setara dengan 6 desimal. Operasi aritmatika pembagian desimalnya adalah 36 / 6 = 6 desimal.'
+        },
+        {
+            cat:'LOGIKA',
+            level:'pakar',
+            weight:5,
+            q:'Dalam rekayasa sistem kendali digital, dilakukan penggabungan gerbang logika bertingkat di mana terminal keluaran dari sebuah gerbang OR dihubungkan langsung menuju terminal masukan dari sebuah gerbang NOT. Konfigurasi sirkuit komposit ini secara fungsional melahirkan karakteristik dasar dari gerbang logika...',
+            o:[
+                'NAND',
+                'NOR',
+                'XNOR',
+                'XOR'
+            ],
+            a:'b',
+            exp:'Gerbang OR yang dipadukan secara langsung dengan pembalik NOT pada bagian keluarannya akan menghasilkan karakteristik kerja penuh dari gerbang logika NOR.'
+        },
+        {
+            cat:'NETWORKING',
+            level:'pakar',
+            weight:5,
+            q:'Seorang operator administrasi sedang melakukan inspeksi parameter alamat jaringan pada komputer pusat data pelaporan. Pada bagian subnetmask komputer tertera wujud biner octet terakhir yaitu 11111100. Berapakah kuantitas angka desimal yang merepresentasikan bit pengenal mask tersebut?',
+            o:[
+                '248',
+                '252',
+                '254',
+                '255'
+            ],
+            a:'b',
+            exp:'Biner 11111100 memiliki enam bit pertama bernilai aktif. Penjumlahan bobot nilainya berdasarkan pangkat dua adalah 128 + 64 + 32 + 16 + 8 + 4 = 252 desimal.'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Sistem konversi arsip digital membaca kode penanda ekstensi file khusus dalam representasi string biner 8-bit yaitu 01111010. Ketika operator perlu menerjemahkan kode biner ini ke bentuk desimal reguler untuk validasi manual, angka desimal berapakah yang akan didapatkan?',
+            o:[
+                '118',
+                '120',
+                '122',
+                '124'
+            ],
+            a:'b',
+            exp:'String bit biner 01111010 dikonversi ke desimal melalui kalkulasi penjumlahan posisi aktif: 64 + 32 + 16 + 8 + 2 = 120 desimal.'
+        },
+        {
+            cat:'LOGIKA',
+            level:'pakar',
+            weight:5,
+            q:'Sirkuit interlok kontrol transmisi data taktis disusun menggunakan skema gerbang logika berantai tiga masukan (P, Q, dan R). Alurnya: input P dan Q dimasukkan ke gerbang XOR, kemudian hasil keluarannya digabungkan ke gerbang AND bersama dengan input R sebagai terminal masukan keduanya. Agar sirkuit menghasilkan Keluaran Akhir aktif atau bernilai 1, manakah parameter kondisi masukan (P - Q - R) yang tepat?',
+            o:[
+                '1 - 1 - 1',
+                '1 - 0 - 1',
+                '1 - 0 - 0',
+                '0 - 0 - 1'
+            ],
+            a:'b',
+            exp:'Input P=1 dan Q=0 masuk gerbang XOR menghasilkan keluaran 1 (karena mendeteksi ketidaksamaan). Sinyal 1 ini masuk gerbang AND bersama R=1, sehingga memenuhi syarat AND untuk menghasilkan keluaran akhir bernilai 1.'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Dalam penyusunan algoritma enkripsi berkas administrasi personalia instansi, administrator menetapkan batas kunci pengaman pada level kuantitas desimal 123. Tentukan bentuk susunan kode biner 8-bit yang valid dari desimal 123 tersebut...',
+            o:[
+                '01111011',
+                '01111101',
+                '01110111',
+                '01101111'
+            ],
+            a:'a',
+            exp:'Angka desimal 123 diuraikan ke dalam komponen biner basis dua penata arsip: 64 + 32 + 16 + 8 + 2 + 1. Format bit 8-bit yang sesuai adalah 01111011.'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Pada arsitektur sistem pengolahan data komputer digital terdistribusi, unit pemrosesan pusat mengonversi status operasional hardware menjadi kode biner 111101. Berapakah nilai kuantitas desimal murni dari kode status operasional hardware tersebut?',
+            o:[
+                '57',
+                '59',
+                '61',
+                '63'
+            ],
+            a:'c',
+            exp:'Biner 111101 ditranslasikan ke sistem desimal melalui penghitungan operasi penambahan bobot aktif: 32 + 16 + 8 + 4 + 1 = 61 desimal.'
+        }
+,
+        {
+            cat:'LOGIKA',
+            level:'pakar',
+            weight:5,
+            q:'Sistem interlok elektronik pada pintu gerbang utama markas komando dirancang menggunakan kombinasi dua tingkat gerbang logika. Tingkat pertama menggabungkan input A dan B ke dalam gerbang XOR, kemudian hasil keluarannya langsung dimasukkan ke gerbang AND bersama dengan input C sebagai terminal input keduanya. Agar pintu gerbang dapat terbuka (Keluaran Akhir bernilai 1), manakah kondisi masukan (A - B - C) yang harus dipenuhi?',
+            o:[
+                '1 - 1 - 1',
+                '1 - 0 - 1',
+                '0 - 0 - 1',
+                '1 - 0 - 0'
+            ],
+            a:'b',
+            exp:'Input A=1 dan B=0 masuk gerbang XOR menghasilkan 1 karena mendeteksi perbedaan. Sinyal 1 ini masuk ke gerbang AND bersama C=1, sehingga memenuhi syarat gerbang AND untuk menghasilkan keluaran akhir bernilai 1.'
+        },
+        {
+            cat:'NETWORKING',
+            level:'pakar',
+            weight:5,
+            q:'Seorang operator administrasi sedang memetakan segmen pembatasan host pada jaringan lokal komputer pelayanan dinas. Protokol kendali server menyatakan bahwa subnet mask yang digunakan memiliki octet terakhir dalam bentuk desimal 192. Untuk keperluan dokumentasi logika mesin pada router, bentuk konfigurasi biner 8-bit yang tepat dari desimal 192 adalah...',
+            o:[
+                '11000000',
+                '11100000',
+                '11110000',
+                '10000000'
+            ],
+            a:'a',
+            exp:'Desimal 192 diperoleh dari penjumlahan bobot bit berpangkat dua teratas, yaitu 128 + 64 = 192. Di dalam format bit biner 8-bit, kondisi ini ditulis secara presisi sebagai 11000000.'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Sistem pemrosesan pangkalan data otomatis menyimpan karakter huruf tertentu berdasarkan nilai desimal standar komputer. Karakter alfabetis untuk penanda berkas logistik memiliki nilai desimal 82. Manakah susunan biner 8-bit yang setara dengan nilai desimal 82 tersebut?',
+            o:[
+                '01010010',
+                '01010100',
+                '01100010',
+                '01000010'
+            ],
+            a:'a',
+            exp:'Nilai desimal 82 diuraikan menjadi komponen pangkat dua: 64 + 16 + 2 = 82. Di dalam susunan register data biner 8-bit, wujud penulisan yang tepat adalah 01010010.'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Dalam operasi kalkulasi penyesuaian alokasi memori buffer pengiriman data taktis, subsistem komputer menjalankan operasi aritmatika penjumlahan berantai biner 8-bit antara bilangan 00110101 dan bilangan 00011010. Berapakah hasil kuantitas desimal akhir yang terbentuk setelah operasi tersebut dieksekusi?',
+            o:[
+                '77',
+                '79',
+                '81',
+                '83'
+            ],
+            a:'b',
+            exp:'Biner 00110101 = 53 desimal, dan biner 00011010 = 26 desimal. Operasi penjumlahan matematika desimalnya adalah 53 + 26 = 79 desimal.'
+        },
+        {
+            cat:'LOGIKA',
+            level:'pakar',
+            weight:5,
+            q:'Sebuah sirkuit logika pengaman otomatis dirancang menggunakan kombinasi dua tingkat gerbang. Tingkat pertama menggabungkan input X dan Y ke dalam gerbang AND, kemudian hasil keluarannya langsung dihubungkan ke salah satu terminal input gerbang NOR bersama dengan input Z sebagai terminal input keduanya. Jika kondisi awal adalah X = 1, Y = 1, dan Z = 0, berapakah nilai logika keluaran akhir sirkuit tersebut?',
+            o:[
+                '0',
+                '1',
+                'Kondisi Error',
+                'Tidak Konstan'
+            ],
+            a:'a',
+            exp:'Input X=1 dan Y=1 masuk gerbang AND menghasilkan 1. Sinyal 1 ini masuk ke gerbang NOR bersama Z=0. Gerbang NOR dengan input (1 dan 0) akan membalikkan hasil penjumlahan logikanya (1 + 0 = 1 dibalik menjadi 0). Maka output akhir adalah 0.'
+        },
+        {
+            cat:'NETWORKING',
+            level:'pakar',
+            weight:5,
+            q:'Saat memeriksa konfigurasi identitas komputer dalam jaringan lokal, operator menemukan bahwa komputer administrasi memiliki IP Address dengan octet terakhir bernilai biner 00011100. Agar operator dapat mencatat alamat tersebut ke dalam buku kendali administrasi manual, berapakah nilai desimal dari octet terakhir IP tersebut?',
+            o:[
+                '24',
+                '28',
+                '32',
+                '36'
+            ],
+            a:'b',
+            exp:'Biner 00011100 dihitung konversinya dari posisi bit aktif: bit berbobot 16, 8, dan 4 aktif. Total penjumlahan pangkat dua: 16 + 8 + 4 = 28 desimal.'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Sistem pemantauan integritas data mencatat log aktivitas dalam kode biner 8-bit berformat komplemen. Pada baris data keamanan pintu, terbaca string bit 10101010. Jika sistem mengonversi string bit tersebut menjadi kuantitas desimal reguler murni (tanpa tanda), berapakah kuantitas desimal yang akan ditampilkan di layar?',
+            o:[
+                '168',
+                '170',
+                '172',
+                '174'
+            ],
+            a:'b',
+            exp:'String bit 10101010 dikonversi dengan menjumlahkan seluruh bobot bit aktif berdasarkan posisinya di dalam sistem: 128 + 32 + 8 + 2 = 170 desimal.'
+        },
+        {
+            cat:'LOGIKA',
+            level:'pakar',
+            weight:5,
+            q:'Sirkuit pengontrol kamera pengawas digital menggunakan skema gerbang kombinasi berantai terbalik. Masukan jalur kontrol gerbang utama (M dan N) dimasukkan ke dalam gerbang OR, kemudian hasil keluaran dari gerbang OR tersebut dilewatkan ke sebuah gerbang NOT (Inverter). Karakteristik sirkuit gabungan ini secara fungsional setara dengan...',
+            o:[
+                'Gerbang NAND',
+                'Gerbang NOR',
+                'Gerbang XNOR',
+                'Gerbang AND'
+            ],
+            a:'b',
+            exp:'Gerbang OR yang keluarannya dibalik secara total oleh gerbang NOT akan membentuk karakteristik fungsi dasar dari gerbang logika NOR (NOT OR).'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Pada sistem transmisi radio komunikasi digital internal, dilakukan operasi pengurangan bit aritmatika biner 8-bit untuk memvalidasi paket pertukaran arsip. Jika bilangan 01100000 dikurangi dengan bilangan 00001101, berapakah sisa kuantitas hasil desimal dari operasi tersebut?',
+            o:[
+                '81',
+                '83',
+                '85',
+                '87'
+            ],
+            a:'b',
+            exp:'Biner 01100000 setara dengan 96 desimal, dan biner 00001101 setara dengan 13 desimal. Hasil operasi pengurangan matematika desimalnya adalah 96 - 13 = 83 desimal.'
+        },
+        {
+            cat:'NETWORKING',
+            level:'pakar',
+            weight:5,
+            q:'Seorang teknisi siber jaringan membagi area interlok data server menjadi beberapa subnet menggunakan pembatasan bit nalar. Nilai subnetting yang dikonfigurasikan pada hardware router memiliki octet penutup dalam kode biner yaitu 11111000. Berapakah kuantitas desimal penutup mask tersebut yang harus diinput teknisi pada panel admin?',
+            o:[
+                '224',
+                '240',
+                '248',
+                '252'
+            ],
+            a:'c',
+            exp:'Kode biner 11111000 memiliki lima bit pertama bernilai aktif. Penjumlahan bobot pangkat duanya secara urut adalah 128 + 64 + 32 + 16 + 8 = 248 desimal.'
+        },
+        {
+            cat:'LOGIKA',
+            level:'pakar',
+            weight:5,
+            q:'Dalam implementasi arsitektur otomasi gedung pusat pengendali, sakelar pintu darurat dikendalikan oleh tiga parameter input logis (A, B, dan C). Alurnya: input A dan B digabungkan melalui gerbang AND, kemudian hasilnya dimasukkan ke gerbang OR bersama dengan input C. Agar sistem memicu kondisi BAHAYA (Keluaran Akhir bernilai 1), manakah kombinasi input (A - B - C) yang harus dihindari jika pimpinan menghendaki sistem tetap aman (0)?',
+            o:[
+                '1 - 1 - 0',
+                '1 - 0 - 0',
+                '0 - 1 - 0',
+                '0 - 0 - 0'
+            ],
+            a:'a',
+            exp:'Jika A=1 dan B=1 masuk gerbang AND, hasilnya adalah 1. Sinyal 1 ini masuk gerbang OR bersama C=0, menghasilkan keluaran akhir bernilai 1 (kondisi bahaya). Maka kombinasi ini harus dihindari agar sistem tetap aman (0).'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Sistem konversi teks otomatis pangkalan data membaca karakter tanda baca khusus dalam log laporan yang bernilai desimal 75. Untuk mengamankan log arsip pada tingkat enkripsi biner 8-bit, wujud susunan bit yang valid dari nilai desimal 75 tersebut adalah...',
+            o:[
+                '01001011',
+                '01001101',
+                '01011011',
+                '01000111'
+            ],
+            a:'a',
+            exp:'Angka desimal 75 ditransformasikan ke biner dari komponen penambah: 64 + 8 + 4 + 2 + 1. Wujud susunan bit 8-bit yang tepat dan presisi adalah 01001011.'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Pada modul kalkulasi kontrol pengolahan pangkalan data harian personel, terjadi pemrosesan bit perkalian data biner bitwise tingkat rendah antara bilangan biner 3-bit yaitu 101 dengan bilangan biner 011. Berapakah wujud biner akhir yang terbentuk dari perkalian tersebut?',
+            o:[
+                '01111',
+                '10111',
+                '01101',
+                '10001'
+            ],
+            a:'a',
+            exp:'Biner 101 bernilai 5 desimal, dan biner 011 bernilai 3 desimal. Hasil perkalian matematika desimalnya adalah 5 * 3 = 15 desimal. Angka desimal 15 dalam bentuk biner 5-bit ditulis sebagai 01111 (atau 1111).'
+        },
+        {
+            cat:'LOGIKA',
+            level:'pakar',
+            weight:5,
+            q:'Sistem otomasi pencahayaan ruang arsip diatur menggunakan sikit logika berantai gabungan tingkat dua. Sinyal dari sensor gerak (A) dan sensor cahaya (B) terhubung ke gerbang AND, lalu hasilnya dimasukkan ke gerbang OR bersama dengan sakelar manual bypass (C). Jika kondisi input adalah A = 1, B = 1, dan C = 0, berapakah status keluaran akhir sistem?',
+            o:[
+                '0',
+                '1',
+                'Sinyal Lemah',
+                'Kondisi Lockout'
+            ],
+            a:'b',
+            exp:'Input A=1 dan B=1 masuk gerbang AND menghasilkan output 1. Sinyal 1 ini diteruskan ke gerbang OR bersama dengan input sakelar C=0, sehingga menghasilkan nilai logika keluaran akhir mutlak sebesar 1.'
+        },
+        {
+            cat:'NETWORKING',
+            level:'pakar',
+            weight:5,
+            q:'Dalam analisis pemecahan masalah jaringan log komunikasi antar komputer pelayanan, operator menemukan parameter pembagian subnetmask memiliki nilai biner 11110000 pada octet terakhirnya. Berapakah kuantitas nilai desimal mask tersebut yang membatasi jumlah alokasi alamat komputer?',
+            o:[
+                '224',
+                '240',
+                '248',
+                '252'
+            ],
+            a:'b',
+            exp:'Biner 11110000 memiliki empat bit bernilai aktif di awal posisi. Penjumlahan bobot nilainya berdasarkan urutan pangkat dua adalah 128 + 64 + 32 + 16 = 240 desimal.'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Sebuah file berkas laporan taktis yang telah dikompresi menunjukkan ukuran alokasi ruang penyimpanan data tepat sebesar 16 Byte data murni. Berapakah total jumlah kapasitas bit internal dasar yang menyusun keseluruhan ukuran file laporan taktis tersebut?',
+            o:[
+                '64 bit',
+                '128 bit',
+                '256 bit',
+                '512 bit'
+            ],
+            a:'b',
+            exp:'Kapasitas dihitung dari aturan dasar komputasi digital: 1 Byte = 8 bit. Maka untuk ukuran berkas sebesar 16 Byte, total bit dasar yang bekerja di dalam sistem adalah 16 * 8 = 128 bit.'
+        },
+        {
+            cat:'LOGIKA',
+            level:'pakar',
+            weight:5,
+            q:'Sistem interlok keamanan elektronik brankas arsip diatur menggunakan sirkuit logika berantai gabungan. Sinyal sensor otorisasi biometric (A) dan kode PIN digital (B) dihubungkan ke gerbang OR, kemudian hasil keluaran gerbang OR tersebut digabungkan ke gerbang AND bersama dengan sinyal kunci fisik otomatis (C). Jika kondisi input yang masuk adalah A = 1, B = 0, dan C = 1, berapakah status nilai logika keluaran akhir sirkuit?',
+            o:[
+                '0',
+                '1',
+                'Kondisi Error',
+                'Sinyal Terputus'
+            ],
+            a:'b',
+            exp:'Input A=1 dan B=0 masuk gerbang OR menghasilkan keluaran 1. Sinyal 1 ini masuk gerbang AND bersama C=1. Gerbang AND dengan input aktif seragam (1 dan 1) secara matematis menghasilkan keluaran akhir aktif atau 1.'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Dalam proses pengemasan paket data digital arsip pimpinan, sistem menggunakan indeks pengalamatan memori biner 8-bit. Log sistem melaporkan penempatan berkas berada pada alamat desimal 87. Manakah bentuk susunan bit biner yang presisi dari alamat desimal 87 tersebut?',
+            o:[
+                '01010111',
+                '01011011',
+                '01010101',
+                '01011111'
+            ],
+            a:'a',
+            exp:'Angka desimal 87 diuraikan berdasarkan bobot basis dua: 64 + 16 + 4 + 2 + 1. Di dalam format register 8-bit, nilai ini direpresentasikan secara akurat sebagai 01010111.'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Pada sistem pemrosesan enkripsi transmisi telemetri siber tingkat rendah, terjadi operasi aritmatika pembagian biner antara bilangan biner 110010 dengan bilangan biner 000101. Berapakah wujud kuantitas hasil desimal yang akan dieksekusi sistem setelah operasi pembagian selesai?',
+            o:[
+                '6',
+                '8',
+                '10',
+                '12'
+            ],
+            a:'c',
+            exp:'Bilangan biner 110010 setara dengan 50 desimal, dan biner 000101 setara dengan 5 desimal. Operasi aritmatika pembagian desimal sistem adalah 50 / 5 = 10 desimal.'
+        },
+        {
+            cat:'LOGIKA',
+            level:'pakar',
+            weight:5,
+            q:'Dalam rekayasa sistem kendali digital, dilakukan penggabungan gerbang logika bertingkat di mana terminal keluaran dari sebuah gerbang AND dihubungkan langsung menuju terminal masukan dari sebuah gerbang NOT. Konfigurasi sirkuit komposit ini secara fungsional melahirkan karakteristik dasar dari gerbang logika...',
+            o:[
+                'NAND',
+                'NOR',
+                'XNOR',
+                'XOR'
+            ],
+            a:'a',
+            exp:'Gerbang AND yang dipadukan secara langsung dengan pembalik NOT pada bagian keluarannya akan menghasilkan karakteristik kerja penuh dari gerbang logika NAND.'
+        },
+        {
+            cat:'NETWORKING',
+            level:'pakar',
+            weight:5,
+            q:'Seorang operator administrasi sedang melakukan inspeksi parameter alamat jaringan pada komputer pusat data pelaporan. Pada bagian subnetmask komputer tertera wujud biner octet terakhir yaitu 11100000. Berapakah kuantitas angka desimal yang merepresentasikan bit pengenal mask tersebut?',
+            o:[
+                '192',
+                '224',
+                '240',
+                '248'
+            ],
+            a:'b',
+            exp:'Biner 11100000 memiliki tiga bit pertama bernilai aktif. Penjumlahan bobot nilainya berdasarkan pangkat dua pada sirkuit jaringan adalah 128 + 64 + 32 = 224 desimal.'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Sistem konversi arsip digital membaca kode penanda ekstensi file khusus dalam representasi string biner 8-bit yaitu 01011010. Ketika operator perlu menerjemahkan kode biner ini ke bentuk desimal reguler untuk validasi manual, angka desimal berapakah yang akan didapatkan?',
+            o:[
+                '86',
+                '88',
+                '90',
+                '92'
+            ],
+            a:'c',
+            exp:'String bit biner 01011010 dikonversi ke desimal melalui kalkulasi penjumlahan posisi aktif: 64 + 16 + 8 + 2 = 90 desimal.'
+        },
+        {
+            cat:'LOGIKA',
+            level:'pakar',
+            weight:5,
+            q:'Sirkuit interlok kontrol transmisi data taktis disusun menggunakan skema gerbang logika berantai tiga masukan (P, Q, dan R). Alurnya: input P dan Q dimasukkan ke gerbang AND, kemudian hasil keluarannya digabungkan ke gerbang OR bersama dengan input R sebagai terminal masukan keduanya. Agar sirkuit menghasilkan Keluaran Akhir aktif atau bernilai 1, manakah parameter kondisi masukan (P - Q - R) yang harus dihindari jika dihendaki keluaran bernilai 0?',
+            o:[
+                '0 - 0 - 0',
+                '1 - 0 - 0',
+                '0 - 1 - 0',
+                '0 - 0 - 1'
+            ],
+            a:'d',
+            exp:'Jika P=0 dan Q=0 masuk gerbang AND hasilnya 0. Jika dihubungkan ke gerbang OR bersama R=1, hasil akhirnya adalah 1. Maka kombinasi ini menghasilkan nilai 1 (harus dihindari jika menghendaki keluaran bernilai 0).'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Dalam penyusunan algoritma enkripsi berkas administrasi personalia instansi, administrator menetapkan batas kunci pengaman pada level kuantitas desimal 99. Tentukan bentuk susunan kode biner 8-bit yang valid dari desimal 99 tersebut...',
+            o:[
+                '01100011',
+                '01100101',
+                '01101011',
+                '01100111'
+            ],
+            a:'a',
+            exp:'Angka desimal 99 diuraikan ke dalam komponen biner basis dua penata arsip: 64 + 32 + 2 + 1. Format bit 8-bit yang sesuai secara sistematis adalah 01100011.'
+        },
+        {
+            cat:'BINER',
+            level:'pakar',
+            weight:5,
+            q:'Pada arsitektur sistem pengolahan data komputer digital terdistribusi, unit pemrosesan pusat mengonversi status operasional hardware menjadi kode biner 101101. Berapakah nilai kuantitas desimal murni dari kode status operasional hardware tersebut?',
+            o:[
+                '41',
+                '43',
+                '45',
+                '47'
+            ],
+            a:'c',
+            exp:'Biner 101101 ditranslasikan ke sistem desimal melalui penghitungan operasi penambahan bobot aktif: 32 + 8 + 4 + 1 = 45 desimal.'
+        }
+    ];
+
+    function shuffleOptions() {
+        questions.forEach(q => {
+            const correctText = q.o[q.a.charCodeAt(0) - 97];
+            q.o.sort(() => Math.random() - 0.5);
+            q.a = String.fromCharCode(97 + q.o.indexOf(correctText));
+        });
+    }
+
+    let currentIdx = 0;
+    const expiredDate = "2028-07-01";
+
+    function startQuiz() {
+        const today = new Date().toISOString().split('T')[0];
+        if (today > expiredDate) { alert("Masa berlaku link telah berakhir."); return; }
+        const name = document.getElementById('userNameInput').value.trim();
+        if (!name) { alert("Masukkan Nama Lengkap!"); return; }
+        pesertaName = name;
+        document.getElementById('login-overlay').style.display = 'none';
+        
+        shuffleOptions();
+        initQuiz();
+    }
+
+    function initQuiz() {
+        const container = document.getElementById('soalContainer');
+        const grid = document.getElementById('gridNav');
+        container.innerHTML = "";
+        grid.innerHTML = "";
+        questions.forEach((s, i) => {
+            const div = document.createElement('div');
+            div.className = 'q-wrapper';
+            div.id = `q${i}`;
+            let opts = s.o.map((opt, idx) => {
+                const char = String.fromCharCode(97 + idx);
+                return `<label><input type="radio" name="ans${i}" value="${char}" onchange="hAns(${i})"> ${char.toUpperCase()}. ${opt}</label>`;
+            }).join('');
+            div.innerHTML = `<div class="q-text">${i+1}. ${s.q}</div><div class="options">${opts}</div>`;
+            container.appendChild(div);
+
+            const btn = document.createElement('button');
+            btn.id = `nav${i}`; btn.innerText = i + 1;
+            btn.onclick = () => jump(i);
+            grid.appendChild(btn);
+        });
+        showSoal(0);
+    }
+
+    function hAns(idx) {
+        document.getElementById(`nav${idx}`).classList.add('done');
+        if (currentIdx < questions.length - 1) setTimeout(() => { move(1); }, 400);
+    }
+
+    function showSoal(idx) {
+        document.querySelectorAll('.q-wrapper').forEach(el => el.classList.remove('active'));
+        const target = document.getElementById(`q${idx}`);
+        if(target) target.classList.add('active');
+        
+        document.querySelectorAll('.nav-grid button').forEach(el => el.classList.remove('current'));
+        const navBtn = document.getElementById(`nav${idx}`);
+        if(navBtn) navBtn.classList.add('current');
+        
+        document.getElementById('prevBtn').disabled = (idx === 0);
+        document.getElementById('nextBtn').innerText = (idx === questions.length - 1) ? "SELESAI" : "LANJUT";
+        currentIdx = idx;
+    }
+
+    function move(step) {
+        if (currentIdx === questions.length - 1 && step === 1) { finishQuiz(); return; }
+        showSoal(currentIdx + step);
+    }
+
+    function jump(idx) { showSoal(idx); }
+
+    function finishQuiz() {
+        if (!confirm("Akhiri simulasi sekarang?")) return;
+        let sc = 0;
+        const b = document.getElementById('rekapBody');
+        b.innerHTML = "";
+        questions.forEach((s, i) => {
+            const sel = document.querySelector(`input[name="ans${i}"]:checked`);
+            const u = sel ? sel.value : null;
+            const isC = (u === s.a); if (isC) sc++;
+            const uT = u ? s.o[u.charCodeAt(0) - 97] : "-";
+            const cT = s.o[s.a.charCodeAt(0) - 97];
+            const r = b.insertRow();
+            r.innerHTML = `<td>${i+1}</td><td><strong>STUDI KASUS LOGIKA PAKAR:</strong> ${s.q}<br><small>Jawaban Anda: (${u?u.toUpperCase():'-'}) ${uT} | Kunci: (${s.a.toUpperCase()}) ${cT}<br><em>Analisis Pembahasan: ${s.exp}</em></small></td><td class="${isC?'status-benar':'status-salah'}">${isC?'BENAR':'SALAH'}</td>`;
+        });
+        const fS = (sc / questions.length) * 100;
+        document.getElementById('scoreText').innerText = fS.toFixed(0);
+        document.getElementById('displayUserName').innerText = pesertaName.toUpperCase();
+        document.getElementById('soalContainer').style.display = 'none';
+        document.getElementById('navFooter').style.display = 'none';
+        document.getElementById('result-area').style.display = 'block';
+        window.scrollTo(0,0);
+    }
+
+    function downloadPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.text("HASIL SIMULASI CAT SERI 3 - REKAYASA LOGIKA BERANTAI & SUBNETTING", 10, 15);
+        doc.text("Nama Peserta: " + pesertaName.toUpperCase() + " | Skor Akhir Ujian: " + document.getElementById('scoreText').innerText, 10, 25);
+        const rs = [];
+        questions.forEach((s, i) => {
+            const sel = document.querySelector(`input[name="ans${i}"]:checked`);
+            const isC = (sel && sel.value === s.a);
+            rs.push([i+1, s.q.substring(0, 50) + "...", isC ? "BENAR" : "SALAH"]);
+        });
+        doc.autoTable({ startY: 35, head: [['No', 'Analisis Jaringan / Sirkuit', 'Status Evaluasi']], body: rs });
+        doc.save(`Hasil_CAT_Biner_Seri3_${pesertaName}.pdf`);
+    }
+</script>
+</body>
+</html>

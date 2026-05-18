@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMULASI EXCEL SERI 3 - Persona Research & Consulting</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root { --gold: #D4AF37; --ivory: #FFFFF0; --black: #000000; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--ivory); color: var(--black); margin: 0; padding: 10px; line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; user-select: none; -webkit-user-select: none; }
+        .container { max-width: 900px; background: white; margin: auto; padding: 25px; border-radius: 10px; border-top: 8px solid var(--black); box-shadow: 0 4px 20px rgba(0,0,0,0.15); flex: 1; display: flex; flex-direction: column; }
+        .header { text-align: center; border-bottom: 3px double var(--gold); margin-bottom: 20px; padding-bottom: 15px; }
+        .header h2 { margin: 0; font-size: 1.4em; font-weight: 900; text-transform: uppercase; color: var(--black); letter-spacing: 1px; }
+        #login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--black); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+        .login-box { background: white; padding: 50px 60px; border-radius: 15px; text-align: center; border-top: 8px solid var(--gold); width: 95%; max-width: 750px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .login-box h2 { font-size: 1.8em; margin-bottom: 10px; white-space: nowrap; }
+        .login-box input { width: 100%; padding: 18px; margin: 25px 0; border: 2px solid #ddd; border-radius: 8px; font-size: 1.2em; text-align: center; font-weight: bold; }
+        .q-wrapper { display: none; width: 100%; }
+        .q-wrapper.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .q-text { color: #1a1a1a; font-weight: 600; font-size: 1.1em; margin-bottom: 20px; border-left: 5px solid var(--gold); padding-left: 15px; text-align: justify; }
+        .options { display: grid; gap: 10px; }
+        .options label { display: flex; align-items: center; padding: 15px; background: #f9f9f9; border: 1.5px solid #eee; border-radius: 10px; cursor: pointer; transition: 0.2s; }
+        .options label:hover { background: #fffcf0; border-color: var(--gold); }
+        .options input { margin-right: 15px; transform: scale(1.4); accent-color: var(--black); }
+        .nav-footer { margin-top: 40px; padding-top: 20px; border-top: 2px solid #eee; }
+        .nav-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-bottom: 20px; }
+        .nav-grid button { padding: 8px 0; border: 1px solid #ddd; background: white; cursor: pointer; border-radius: 5px; }
+        .nav-grid button.done { background: var(--black); color: white; }
+        .nav-grid button.current { border: 2px solid var(--gold); font-weight: bold; }
+        .btn-action { background: var(--black); color: white; border: none; padding: 18px 40px; font-weight: bold; cursor: pointer; border-radius: 8px; text-transform: uppercase; transition: 0.3s; font-size: 1.1em; }
+        .btn-action:hover { background: var(--gold); }
+        #result-area { display: none; text-align: center; }
+        .score-val { font-size: 5em; font-weight: 900; color: var(--black); }
+        .rekap-table { width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 0.85em; text-align: left; }
+        .rekap-table th, .rekap-table td { border: 1px solid #ddd; padding: 12px; }
+        .status-benar { color: green; font-weight: bold; }
+        .status-salah { color: red; font-weight: bold; }
+        .page-footer { text-align: center; padding: 20px; font-size: 0.9em; color: var(--black); font-weight: bold; }
+    </style>
+</head>
+<body oncontextmenu="return false" oncopy="return false" oncut="return false" onkeydown="return (event.keyCode != 123)">
+
+<div id="login-overlay">
+    <div class="login-box">
+        <h2 style="margin:0;">PERSONA RESEARCH & CONSULTING</h2>
+        <h3 style="color: var(--gold); margin-top:10px; letter-spacing: 2px;">SIMULASI TKK EXCEL SERI 3 (PAKAR)</h3>
+        <p style="font-size: 1.1em;">Fokus: Integrasi Database (Lookup), Audit Rumus, dan Manajemen Buku Kerja Tingkat Lanjut.</p>
+        <input type="text" id="userNameInput" placeholder="MASUKKAN NAMA LENGKAP PESERTA..." autocomplete="off">
+        <button class="btn-action" onclick="startQuiz()">MULAI SIMULASI SERI 3</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h2>PERSONA RESEARCH & CONSULTING</h2>
+        <small style="color: var(--gold); font-weight: bold; letter-spacing: 1px;">MODUL: DATABASE INTEGRATION & DATA AUDITING</small>
+    </div>
+
+    <form id="quizForm">
+        <div id="soalContainer"></div>
+        <div id="result-area">
+            <h3 id="displayUserName" style="color:var(--gold);"></h3>
+            <h2>SKOR AKHIR ANDA</h2>
+            <div class="score-val" id="scoreText">0</div>
+            <button type="button" class="btn-action" onclick="downloadPDF()">UNDUH HASIL DAN PEMBAHASAN (PDF)</button>
+            <div style="overflow-x: auto;">
+                <table class="rekap-table">
+                    <thead><tr><th>No</th><th>Analisis Situasi & Pembahasan</th><th>Status</th></tr></thead>
+                    <tbody id="rekapBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+
+    <div class="nav-footer" id="navFooter">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+            <button class="btn-action" id="prevBtn" onclick="move(-1)" disabled>KEMBALI</button>
+            <button class="btn-action" id="nextBtn" onclick="move(1)">LANJUT</button>
+        </div>
+        <div class="nav-grid" id="gridNav"></div>
+    </div>
+</div>
+
+<footer class="page-footer">Persona Research & Consulting | Hotline: 0877 4251 5786</footer>
+
+<script>
+    let pesertaName = "";
+    // 50 Soal Seri 3 Excel: Lookup, Audit, dan Advanced Worksheet
+    let questions = [
+        { q: "Operator ingin mengambil data nama personel dari tabel referensi pusat secara otomatis berdasarkan Nomor Registrasi yang disusun secara vertikal. Fungsi yang paling tepat digunakan adalah...", o: ["VLOOKUP", "HLOOKUP", "LOOKUP", "MATCH"], a: "a", exp: "VLOOKUP digunakan untuk mencari data di kolom pertama sebuah tabel dan mengambil nilai di kolom lain yang sejajar." },
+        { q: "Jika tabel referensi data logistik disusun sedemikian rupa sehingga judul kategori berada di baris pertama secara mendatar, maka fungsi pencarian yang digunakan adalah...", o: ["VLOOKUP", "HLOOKUP", "INDEX", "CHOOSE"], a: "b", exp: "HLOOKUP mencari data di baris pertama sebuah tabel dan mengambil nilai dari baris di bawahnya secara horizontal." },
+        { q: "Operator ingin memastikan akurasi data dengan melihat seluruh rumus yang ada di lembar kerja secara massal (bukan hanya hasilnya). Fitur yang diaktifkan adalah...", o: ["Formula Auditing Mode", "Show Comments", "Track Changes", "Format Cells"], a: "a", exp: "Formula Auditing Mode memungkinkan operator memantau dan melacak asal-usul rumus di seluruh lembar kerja." },
+        { q: "Saat mencetak dokumen naskah dinas, operator ingin menyisipkan informasi otomatis di bagian bawah halaman mengenai nomor halaman dan jumlah total halaman. Fitur ini diatur melalui...", o: ["Insert Page Number", "Header and Footer", "Print Area", "Page Setup"], a: "b", exp: "Header and Footer adalah tempat untuk menyisipkan informasi statis atau dinamis di bagian atas atau bawah setiap halaman." },
+        { q: "Operator ingin memproteksi lembar kerja (worksheet) agar orang lain tidak bisa sengaja merubah rumus penting yang sudah dibuat. Fitur ini terdapat pada menu...", o: ["File - Protect Workbook", "Review - Protect Sheet", "Data - Validation", "View - Freeze Panes"], a: "b", exp: "Protect Sheet memberikan keamanan pada tingkat lembar kerja agar sel yang terkunci tidak bisa dimodifikasi tanpa izin." },
+        { q: "Untuk merubah tampilan angka desimal agar memiliki pemisah ribuan titik dan dua angka di belakang koma secara tetap, operator mengaturnya melalui kotak dialog...", o: ["Options", "Format Cells", "Page Setup", "Data Tools"], a: "b", exp: "Format Cells kategori Number memungkinkan pengaturan digit desimal dan penggunaan pemisah ribuan secara presisi." },
+        { q: "Operator ingin menghitung total jumlah sel yang terisi baik itu teks maupun angka dalam suatu database. Fungsi yang digunakan adalah...", o: ["COUNT", "COUNTA", "COUNTIF", "SUM"], a: "b", exp: "COUNTA menghitung jumlah sel yang tidak kosong (berisi teks, angka, atau simbol) dalam suatu rentang." },
+        { q: "Dalam sebuah buku kerja (workbook), operator ingin menyisipkan lembar kerja baru di antara sheet yang sudah ada. Perintah yang tepat pada menu Insert adalah...", o: ["Insert Cells", "Insert Sheet Rows", "Insert Sheet Column", "Insert Sheet"], a: "d", exp: "Insert Sheet digunakan untuk menambah lembar kerja baru ke dalam satu file Excel." },
+        { q: "Operator ingin menampilkan kembali toolbar yang tidak sengaja hilang dari tampilan antarmuka Excel. Hal ini dapat diatur melalui menu...", o: ["Insert", "View", "Format", "Data"], a: "b", exp: "Menu View (atau klik kanan pada area ribbon) digunakan untuk mengatur elemen tampilan antarmuka termasuk toolbar." },
+        { q: "Bagian jendela Excel yang memberikan informasi mengenai jumlah data atau rata-rata seketika saat operator memblok sekumpulan sel angka disebut...", o: ["Title Bar", "Menu Bar", "Formula Bar", "Status Bar"], a: "d", exp: "Status Bar di bagian bawah menampilkan ringkasan data secara otomatis saat sel diseleksi." },
+        { q: "Operator ingin merubah orientasi kertas menjadi Landscape khusus untuk tabel yang sangat lebar. Perintah Page Setup ini dijalankan dari menu...", o: ["File", "Insert", "Page Layout", "Format"], a: "c", exp: "Tab Page Layout berisi pengaturan orientasi, ukuran kertas, dan margin untuk persiapan cetak." },
+        { q: "Untuk mengintegrasikan data antara dua tabel, fungsi VLOOKUP dan HLOOKUP secara spesifik digunakan untuk membaca suatu...", o: ["Tabel", "Data", "Grafik", "Rumus"], a: "a", exp: "Kedua fungsi Lookup ini dirancang untuk mencari nilai spesifik di dalam struktur tabel referensi." },
+        { q: "Operator ingin menyembunyikan rumus rahasia di formula bar agar tidak terlihat saat sel dipilih, meskipun hasilnya tetap muncul. Pengaturan ini ada di Format Cells pada tab...", o: ["Number", "Alignment", "Borders", "Protection"], a: "d", exp: "Tab Protection memiliki opsi 'Hidden' untuk menyembunyikan rumus dari Formula Bar saat sheet diproteksi." },
+        { q: "Dalam pengolahan data besar, operator ingin mengurutkan data berdasarkan kriteria nilai terbesar ke terkecil. Fungsi statistik yang membantu melihat urutan tersebut adalah...", o: ["RANK", "SUM", "COUNT", "IF"], a: "a", exp: "Fungsi RANK menentukan peringkat suatu nilai dalam sekumpulan data numerik." },
+        { q: "Operator ingin merubah data teks menjadi angka murni agar bisa dihitung menggunakan rumus SUM. Fungsi yang digunakan adalah...", o: ["LEFT", "RIGHT", "MID", "VALUE"], a: "d", exp: "Fungsi VALUE mengonversi karakter teks yang merepresentasikan angka menjadi nilai numerik asli." },
+        { q: "Untuk memperlebar ukuran kolom agar sesuai dengan standar naskah dinas, perintah 'Column Width' dapat ditemukan melalui menu...", o: ["Insert", "Format", "Data", "Table"], a: "b", exp: "Menu Format menyediakan opsi untuk mengatur dimensi sel baik tinggi baris maupun lebar kolom." },
+        { q: "Operator ingin menyalin seluruh isi lembar kerja ke file baru. Cara tercepat memilih seluruh data menggunakan keyboard adalah...", o: ["Ctrl + S", "Ctrl + P", "Ctrl + B", "Ctrl + A"], a: "d", exp: "Ctrl + A (Select All) menyeleksi seluruh area yang berisi data pada worksheet aktif." },
+        { q: "Saat sedang input data, operator ingin membatalkan perintah 'Undo' yang baru saja dilakukan. Shortcut yang ditekan adalah...", o: ["Ctrl + Z", "Ctrl + Y", "Ctrl + C", "Ctrl + V"], a: "b", exp: "Ctrl + Y (Redo) mengembalikan langkah yang telah dibatalkan oleh perintah Undo." },
+        { q: "Operator ingin mengatur agar nilai uang muncul dengan format Akuntansi (simbol mata uang sejajar di kiri). Kategori di Format Cells yang tepat adalah...", o: ["Currency", "Accounting", "Number", "Special"], a: "b", exp: "Format Accounting meratakan simbol mata uang dan tanda desimal dalam satu kolom agar rapi." },
+        { q: "Untuk memindahkan data secara permanen ke lokasi lain tanpa meninggalkan salinan di sel asal, operator menggunakan perintah...", o: ["Copy dan Paste", "Cut dan Paste", "Delete dan Paste", "Undo dan Redo"], a: "b", exp: "Cut menghapus data dari lokasi asli dan menyiapkannya untuk ditempel di lokasi baru." },
+        { q: "Operator ingin mencetak tabel, namun ingin memastikan tampilannya pas di tengah kertas. Pengaturan ini ada di Page Setup pada tab...", o: ["Page", "Margins", "Header/Footer", "Sheet"], a: "b", exp: "Tab Margins memiliki opsi 'Center on page' secara horizontal dan vertikal." },
+        { q: "Fungsi yang digunakan untuk mengambil 4 digit tahun dari sebuah kode registrasi yang berformat 'REG-2026-X' di mana tahun berada di tengah adalah...", o: ["LEFT", "RIGHT", "MID", "VALUE"], a: "c", exp: "Fungsi MID mengambil karakter dari posisi tengah berdasarkan titik mulai dan jumlah karakter yang ditentukan." },
+        { q: "Jika operator ingin mengambil kode wilayah yang berada di 2 digit terakhir dari sebuah teks, fungsi yang digunakan adalah...", o: ["LEFT", "RIGHT", "MID", "UPPER"], a: "b", exp: "Fungsi RIGHT mengekstrak sejumlah karakter dari akhir (kanan) sebuah string teks." },
+        { q: "Pimpinan meminta operator untuk menghitung rata-rata nilai hanya untuk personel yang lulus. Fungsi yang digunakan adalah...", o: ["AVERAGE", "AVERAGEIF", "SUMIF", "COUNTIF"], a: "b", exp: "AVERAGEIF menghitung rata-rata sel yang memenuhi satu kriteria tertentu." },
+        { q: "Operator ingin melihat berapa banyak orang yang berpangkat 'AKP' di dalam daftar. Fungsi yang paling tepat adalah...", o: ["COUNT", "COUNTA", "COUNTIF", "SUMIF"], a: "c", exp: "COUNTIF digunakan untuk menghitung jumlah sel berdasarkan kriteria spesifik." },
+        { q: "Untuk menggabungkan isi dari dua sel menjadi satu sel baru dengan pembatas spasi, operator menggunakan rumus...", o: ["=A1+B1", "=A1&' '&B1", "=A1*B1", "=A1$B1"], a: "b", exp: "Simbol Ampersand (&) menggabungkan teks, dan tanda kutip digunakan untuk menyisipkan spasi." },
+        { q: "Dalam lembar kerja besar, operator ingin menandai sel secara otomatis jika nilainya di bawah standar. Fitur yang digunakan adalah...", o: ["Data Validation", "Conditional Formatting", "Styles", "Themes"], a: "b", exp: "Conditional Formatting mengubah visual sel (seperti warna merah) berdasarkan kondisi nilainya." },
+        { q: "Operator ingin membatasi agar sel hanya bisa diisi dengan pilihan 'Laki-laki' atau 'Perempuan' saja lewat daftar drop-down. Fitur ini adalah...", o: ["Data Filter", "Data Validation", "Consolidate", "Group"], a: "b", exp: "Data Validation dengan tipe 'List' menciptakan menu drop-down untuk membatasi input user." },
+        { q: "Fungsi yang digunakan untuk mengecek apakah sebuah pernyataan benar atau salah, dan memberikan hasil yang berbeda untuk masing-masing kondisi adalah...", o: ["IF", "AND", "OR", "NOT"], a: "a", exp: "Fungsi IF adalah fungsi logika dasar untuk pengujian kondisi bersyarat." },
+        { q: "Operator ingin mencari nilai terbesar ketiga dari sekumpulan skor peserta seleksi. Fungsi yang digunakan adalah...", o: ["MAX", "RANK", "LARGE", "SMALL"], a: "c", exp: "Fungsi LARGE mengekstrak nilai terbesar ke-n dari suatu rentang data." },
+        { q: "Sebaliknya, untuk mencari harga terendah kedua dari daftar inventaris barang, fungsi yang tepat adalah...", o: ["MIN", "RANK", "SMALL", "LARGE"], a: "c", exp: "Fungsi SMALL mengekstrak nilai terkecil ke-n dari suatu rentang data." },
+        { q: "Operator ingin merubah semua nama personel yang terketik berantakan menjadi format huruf kapital di awal setiap kata. Fungsi yang digunakan adalah...", o: ["UPPER", "LOWER", "PROPER", "TEXT"], a: "c", exp: "Fungsi PROPER merubah format teks menjadi standar penulisan nama (Capitalize Each Word)." },
+        { q: "Untuk merubah teks menjadi huruf besar semua demi keperluan label barang, fungsi yang digunakan adalah...", o: ["UPPER", "LOWER", "PROPER", "TEXT"], a: "a", exp: "Fungsi UPPER merubah seluruh karakter dalam teks menjadi huruf kapital." },
+        { q: "Operator ingin menggabungkan dua sel yang berisi teks tanpa menggunakan rumus, melainkan melalui fitur antarmuka di tab Home. Fitur tersebut adalah...", o: ["Wrap Text", "Merge & Center", "Split", "Freeze Panes"], a: "b", exp: "Merge & Center menggabungkan beberapa sel menjadi satu dan memposisikan teks di tengah." },
+        { q: "Saat mencetak tabel yang panjang ke bawah, operator ingin agar baris judul paling atas muncul otomatis di setiap lembar kertas. Pengaturan ini ada di...", o: ["Print Area", "Print Titles (Rows to repeat at top)", "Page Order", "Margins"], a: "b", exp: "Print Titles memungkinkan baris tertentu diulang pada setiap halaman hasil cetakan." },
+        { q: "Untuk memberikan password pada seluruh file Excel agar tidak bisa dibuka tanpa izin, operator mengakses menu...", o: ["Review - Protect Sheet", "File - Info - Protect Workbook - Encrypt with Password", "Data - Validation", "View - Hide"], a: "b", exp: "Encryption with Password memberikan proteksi akses pada level file (workbook)." },
+        { q: "Operator ingin menyisipkan grafik perkembangan angka laporan ke dalam worksheet. Menu yang digunakan adalah...", o: ["Home", "Insert", "Page Layout", "Formulas"], a: "b", exp: "Menu Insert berisi berbagai jenis visualisasi data termasuk Chart/Grafik." },
+        { q: "Pimpinan meminta operator untuk memisahkan data yang ada dalam satu sel menjadi beberapa kolom berdasarkan tanda koma. Fitur yang digunakan adalah...", o: ["Flash Fill", "Text to Columns", "Data Validation", "Consolidate"], a: "b", exp: "Text to Columns memecah isi sel tunggal menjadi beberapa kolom berdasarkan pembatas tertentu." },
+        { q: "Operator ingin menyembunyikan garis kotak-kotak (gridlines) agar tampilan lembar kerja terlihat polos seperti kertas putih. Menu ini ada di...", o: ["Home", "Insert", "Page Layout", "View"], a: "d", exp: "Tab View memiliki opsi untuk menampilkan atau menyembunyikan Gridlines, Ruler, dan Formula Bar." },
+        { q: "Untuk memindahkan kursor sel aktif ke sel A1 secara instan dari posisi manapun, shortcut yang ditekan adalah...", o: ["Home", "Ctrl + Home", "Ctrl + End", "Page Up"], a: "b", exp: "Ctrl + Home memindahkan fokus kursor ke sel pertama (A1) di lembar kerja." },
+        { q: "Operator ingin melihat berapa lembar kertas yang dibutuhkan untuk mencetak seluruh dokumen secara visual. Fitur yang digunakan adalah...", o: ["Normal View", "Page Break Preview", "Print Preview", "Zoom out"], a: "b", exp: "Page Break Preview menampilkan garis biru yang menunjukkan pembagian halaman cetak." },
+        { q: "Dalam sebuah rumus VLOOKUP, jika operator ingin hasil pencarian harus tepat sama (exact match), maka argumen terakhir rumus diisi dengan...", o: ["TRUE atau 1", "FALSE atau 0", "NAMA TABEL", "KOLOM"], a: "b", exp: "Argumen FALSE atau 0 dalam VLOOKUP memastikan sistem hanya mengambil data yang cocok secara persis." },
+        { q: "Operator ingin menjumlahkan data dari sel A1 di Sheet1 sampai sel A1 di Sheet10 secara sekaligus. Teknik ini dikenal dengan...", o: ["Merge Cells", "3D Reference", "Cross-reference", "VLOOKUP"], a: "b", exp: "3D Reference adalah rumus yang merujuk pada sel yang sama di beberapa lembar kerja berbeda." },
+        { q: "Untuk merubah format tanggal dari '05/14/2026' menjadi '14 Mei 2026', operator mengaturnya di Format Cells pada kategori...", o: ["Date", "Custom", "Special", "General"], a: "a", exp: "Kategori Date menyediakan berbagai format penulisan tanggal sesuai standar regional." },
+        { q: "Operator ingin memutar posisi teks dalam sel agar menjadi miring 45 derajat. Pengaturan ini ada di Format Cells pada tab...", o: ["Number", "Alignment", "Font", "Border"], a: "b", exp: "Tab Alignment memiliki fitur Orientation untuk memutar derajat kemiringan teks." },
+        { q: "Untuk menghapus isi sel tanpa menghapus format (warna/bingkai) yang sudah ada, operator menekan tombol...", o: ["Backspace", "Delete", "Ctrl + X", "Alt + Delete"], a: "b", exp: "Tombol Delete menghapus konten sel namun tetap mempertahankan pengaturan format visualnya." },
+        { q: "Operator ingin menyisipkan tanda tangan pimpinan dalam bentuk gambar ke dalam worksheet. Menu yang digunakan adalah...", o: ["Insert - Pictures", "Insert - Object", "Insert - SmartArt", "Design - Watermark"], a: "a", exp: "Insert Pictures digunakan untuk memasukkan file gambar eksternal ke area kerja." },
+        { q: "Jika hasil rumus menampilkan error '#NAME?', hal ini biasanya disebabkan oleh...", o: ["Salah mengetik nama fungsi", "Salah referensi sel", "Pembagian dengan nol", "Sel terlalu sempit"], a: "a", exp: "Error #NAME? muncul ketika Excel tidak mengenali teks yang diketik dalam rumus (biasanya typo fungsi)." },
+        { q: "Shortcut keyboard untuk memasukkan waktu (jam) saat ini secara instan ke dalam sel adalah...", o: ["Ctrl + ;", "Ctrl + Shift + :", "Ctrl + T", "Ctrl + H"], a: "b", exp: "Ctrl + Shift + Kolon (:) memasukkan waktu sistem saat ini ke dalam sel." },
+        { q: "Pimpinan ingin agar file laporan disimpan dalam format PDF agar tidak bisa diedit dengan mudah. Menu yang digunakan adalah...", o: ["File - Save As - Pilih PDF", "File - Export - Create PDF", "File - Print - Microsoft Print to PDF", "Semua jawaban benar"], a: "d", exp: "Excel menyediakan berbagai jalur untuk mengonversi lembar kerja ke format PDF." }
+    ];
+
+    function shuffleOptions() {
+        questions.forEach(q => {
+            const correctText = q.o[q.a.charCodeAt(0) - 97];
+            q.o.sort(() => Math.random() - 0.5);
+            q.a = String.fromCharCode(97 + q.o.indexOf(correctText));
+        });
+    }
+
+    let currentIdx = 0;
+    const expiredDate = "2028-07-01";
+
+    function startQuiz() {
+        const today = new Date().toISOString().split('T')[0];
+        if (today > expiredDate) { alert("Masa berlaku link telah berakhir."); return; }
+        const name = document.getElementById('userNameInput').value.trim();
+        if (!name) { alert("Masukkan Nama Lengkap!"); return; }
+        pesertaName = name;
+        document.getElementById('login-overlay').style.display = 'none';
+        shuffleOptions();
+        initQuiz();
+    }
+
+    function initQuiz() {
+        const container = document.getElementById('soalContainer');
+        const grid = document.getElementById('gridNav');
+        container.innerHTML = "";
+        grid.innerHTML = "";
+        questions.forEach((s, i) => {
+            const div = document.createElement('div');
+            div.className = 'q-wrapper';
+            div.id = `q${i}`;
+            let opts = s.o.map((opt, idx) => {
+                const char = String.fromCharCode(97 + idx);
+                return `<label><input type="radio" name="ans${i}" value="${char}" onchange="hAns(${i})"> ${char.toUpperCase()}. ${opt}</label>`;
+            }).join('');
+            div.innerHTML = `<div class="q-text">${i+1}. ${s.q}</div><div class="options">${opts}</div>`;
+            container.appendChild(div);
+
+            const btn = document.createElement('button');
+            btn.id = `nav${i}`; btn.innerText = i + 1;
+            btn.onclick = () => jump(i);
+            grid.appendChild(btn);
+        });
+        showSoal(0);
+    }
+
+    function hAns(idx) {
+        document.getElementById(`nav${idx}`).classList.add('done');
+        if (currentIdx < questions.length - 1) setTimeout(() => { move(1); }, 400);
+    }
+
+    function showSoal(idx) {
+        document.querySelectorAll('.q-wrapper').forEach(el => el.classList.remove('active'));
+        const target = document.getElementById(`q${idx}`);
+        if(target) target.classList.add('active');
+        
+        document.querySelectorAll('.nav-grid button').forEach(el => el.classList.remove('current'));
+        const navBtn = document.getElementById(`nav${idx}`);
+        if(navBtn) navBtn.classList.add('current');
+        
+        document.getElementById('prevBtn').disabled = (idx === 0);
+        document.getElementById('nextBtn').innerText = (idx === questions.length - 1) ? "SELESAI" : "LANJUT";
+        currentIdx = idx;
+    }
+
+    function move(step) {
+        if (currentIdx === questions.length - 1 && step === 1) { finishQuiz(); return; }
+        showSoal(currentIdx + step);
+    }
+
+    function jump(idx) { showSoal(idx); }
+
+    function finishQuiz() {
+        if (!confirm("Akhiri simulasi Seri 3 (PAKAR) sekarang?")) return;
+        let sc = 0;
+        const b = document.getElementById('rekapBody');
+        b.innerHTML = "";
+        questions.forEach((s, i) => {
+            const sel = document.querySelector(`input[name="ans${i}"]:checked`);
+            const u = sel ? sel.value : null;
+            const isC = (u === s.a); if (isC) sc++;
+            const uT = u ? s.o[u.charCodeAt(0) - 97] : "-";
+            const cT = s.o[s.a.charCodeAt(0) - 97];
+            const r = b.insertRow();
+            r.innerHTML = `<td>${i+1}</td><td><strong>SITUASI:</strong> ${s.q}<br><small>Jawaban Anda: (${u?u.toUpperCase():'-'}) ${uT} | Kunci: (${s.a.toUpperCase()}) ${cT}<br><strong>PEMBAHASAN:</strong> ${s.exp}</small></td><td class="${isC?'status-benar':'status-salah'}">${isC?'BENAR':'SALAH'}</td>`;
+        });
+        const fS = (sc / questions.length) * 100;
+        document.getElementById('scoreText').innerText = fS.toFixed(0);
+        document.getElementById('displayUserName').innerText = pesertaName.toUpperCase();
+        document.getElementById('soalContainer').style.display = 'none';
+        document.getElementById('navFooter').style.display = 'none';
+        document.getElementById('result-area').style.display = 'block';
+        window.scrollTo(0,0);
+    }
+
+    function downloadPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.setFontSize(14);
+        doc.text("BERITA ACARA HASIL SIMULASI TKK EXCEL SERI 3 (PAKAR)", 105, 15, { align: "center" });
+        doc.setFontSize(12);
+        doc.text("INSTANSI: PERSONA RESEARCH & CONSULTING", 105, 22, { align: "center" });
+        doc.text("__________________________________________________________________", 105, 25, { align: "center" });
+        doc.text("NAMA PESERTA : " + pesertaName.toUpperCase(), 15, 35);
+        doc.text("SKOR AKHIR    : " + document.getElementById('scoreText').innerText, 15, 42);
+        const rs = [];
+        questions.forEach((s, i) => {
+            const sel = document.querySelector(`input[name="ans${i}"]:checked`);
+            const isC = (sel && sel.value === s.a);
+            rs.push([i+1, s.q.substring(0, 80) + "...", isC ? "BENAR" : "SALAH"]);
+        });
+        doc.autoTable({ startY: 50, head: [['No', 'Uraian Situasi', 'Status']], body: rs, theme: 'grid', headStyles: { fillStyle: 'dark', fillColor: [0, 0, 0] } });
+        doc.save(`BA_Hasil_EXCEL_S3_${pesertaName}.pdf`);
+    }
+</script>
+</body>
+</html>

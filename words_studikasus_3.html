@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UJI KOMPETENSI KOMPUTER SERI 3 (PAKAR) - Persona Research & Consulting</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root { --gold: #D4AF37; --ivory: #FFFFF0; --black: #000000; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--ivory); color: var(--black); margin: 0; padding: 10px; line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; user-select: none; -webkit-user-select: none; }
+        .container { max-width: 900px; background: white; margin: auto; padding: 25px; border-radius: 10px; border-top: 8px solid var(--black); box-shadow: 0 4px 20px rgba(0,0,0,0.15); flex: 1; display: flex; flex-direction: column; }
+        .header { text-align: center; border-bottom: 3px double var(--gold); margin-bottom: 20px; padding-bottom: 15px; }
+        .header h2 { margin: 0; font-size: 1.4em; font-weight: 900; text-transform: uppercase; color: var(--black); letter-spacing: 1px; }
+        #login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--black); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+        .login-box { background: white; padding: 40px; border-radius: 15px; text-align: center; border-top: 6px solid var(--gold); width: 90%; max-width: 450px; }
+        .login-box input { width: 100%; padding: 15px; margin: 20px 0; border: 2px solid #ddd; border-radius: 8px; font-size: 1.1em; text-align: center; }
+        .q-wrapper { display: none; width: 100%; }
+        .q-wrapper.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .q-text { color: #1a1a1a; font-weight: 600; font-size: 1.1em; margin-bottom: 20px; border-left: 5px solid var(--gold); padding-left: 15px; text-align: justify; }
+        .options { display: grid; gap: 10px; }
+        .options label { display: flex; align-items: center; padding: 15px; background: #f9f9f9; border: 1.5px solid #eee; border-radius: 10px; cursor: pointer; transition: 0.2s; }
+        .options label:hover { background: #fffcf0; border-color: var(--gold); }
+        .options input { margin-right: 15px; transform: scale(1.4); accent-color: var(--black); }
+        .nav-footer { margin-top: 40px; padding-top: 20px; border-top: 2px solid #eee; }
+        .nav-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-bottom: 20px; }
+        .nav-grid button { padding: 8px 0; border: 1px solid #ddd; background: white; cursor: pointer; border-radius: 5px; }
+        .nav-grid button.done { background: var(--black); color: white; }
+        .nav-grid button.current { border: 2px solid var(--gold); font-weight: bold; }
+        .btn-action { background: var(--black); color: white; border: none; padding: 15px 30px; font-weight: bold; cursor: pointer; border-radius: 8px; text-transform: uppercase; transition: 0.3s; }
+        .btn-action:hover { background: var(--gold); }
+        #result-area { display: none; text-align: center; }
+        .score-val { font-size: 5em; font-weight: 900; color: var(--black); }
+        .rekap-table { width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 0.85em; text-align: left; }
+        .rekap-table th, .rekap-table td { border: 1px solid #ddd; padding: 12px; }
+        .status-benar { color: green; font-weight: bold; }
+        .status-salah { color: red; font-weight: bold; }
+        .page-footer { text-align: center; padding: 20px; font-size: 0.9em; color: var(--black); font-weight: bold; }
+    </style>
+</head>
+<body oncontextmenu="return false" oncopy="return false" oncut="return false" onkeydown="return (event.keyCode != 123)">
+
+<div id="login-overlay">
+    <div class="login-box">
+        <h2 style="margin:0;">PERSONA RESEARCH & CONSULTING</h2>
+        <h3 style="color: var(--gold); margin-top:5px;">SIMULASI TKK WORD SERI 3 (PAKAR)</h3>
+        <p>Modul tertinggi: Otomatisasi, Master Documents, Digital Signature, dan Forensik Dokumen.</p>
+        <input type="text" id="userNameInput" placeholder="MASUKKAN NAMA LENGKAP..." autocomplete="off">
+        <button class="btn-action" onclick="startQuiz()">MULAI UJI PAKAR</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h2>PERSONA RESEARCH & CONSULTING</h2>
+        <small style="color: var(--gold); font-weight: bold; letter-spacing: 1px;">MODUL: EXPERT DOCUMENT MANAGEMENT</small>
+    </div>
+
+    <form id="quizForm">
+        <div id="soalContainer"></div>
+        <div id="result-area">
+            <h3 id="displayUserName" style="color:var(--gold);"></h3>
+            <h2>SKOR AKHIR ANDA</h2>
+            <div class="score-val" id="scoreText">0</div>
+            <button type="button" class="btn-action" onclick="downloadPDF()">UNDUH HASIL DAN PEMBAHASAN (PDF)</button>
+            <div style="overflow-x: auto;">
+                <table class="rekap-table">
+                    <thead><tr><th>No</th><th>Analisis Studi Pakar</th><th>Status</th></tr></thead>
+                    <tbody id="rekapBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+
+    <div class="nav-footer" id="navFooter">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+            <button class="btn-action" id="prevBtn" onclick="move(-1)" disabled>KEMBALI</button>
+            <button class="btn-action" id="nextBtn" onclick="move(1)">LANJUT</button>
+        </div>
+        <div class="nav-grid" id="gridNav"></div>
+    </div>
+</div>
+
+<footer class="page-footer">Persona Research & Consulting | Hotline: 0877 4251 5786</footer>
+
+<script>
+    let pesertaName = "";
+    let questions = [
+        { cat:'EXPERT', q:'Operator diperintahkan menggabungkan 15 file laporan bulanan dari berbagai satuan wilayah menjadi satu draf laporan tahunan yang besar. Agar penomoran halaman dan daftar isi tetap konsisten tanpa menyalin teks secara manual, fitur yang digunakan adalah...', o:['Merge Documents.', 'Master Document & Subdocuments (View > Outline).', 'Copy-Paste Special.', 'Insert Object > Text from File.', 'Hyperlink.'], a:'b', exp:'Master Document memungkinkan pengelolaan dokumen raksasa yang terdiri dari banyak file terpisah.' },
+        { cat:'EXPERT', q:'Pimpinan meminta agar dokumen rencana operasi hanya bisa diisi pada area kolom nama dan tanda tangan saja, sedangkan narasi pasal-pasalnya terkunci total dan tidak bisa diklik. Fitur yang digunakan adalah...', o:['Encrypt with Password.', 'Restrict Editing > Editing Restrictions > Filling in forms.', 'Mark as Final.', 'Read Only Recommendation.', 'Watermark.'], a:'b', exp:'Filling in forms membatasi user hanya pada area input/formulir yang disediakan.' },
+        { cat:'EXPERT', q:'Staf administrasi ingin menyisipkan baris tanda tangan digital yang akan memberikan peringatan "Invalid" jika ada satu karakter pun dalam dokumen yang diubah setelah ditandatangani. Fitur ini disebut...', o:['Digital Image Signature.', 'Microsoft Office Signature Line.', 'Watermark.', 'Text Box Signature.', 'Object Linking.'], a:'b', exp:'Signature Line mengamankan integritas dokumen secara digital melalui validasi konten.' },
+        { cat:'EXPERT', q:'Seorang operator sering mengetik frasa panjang "Biro Operasi Kepolisian Daerah Nusa Tenggara Barat". Agar frasa ini muncul otomatis hanya dengan mengetik "Birops" lalu spasi, fitur yang digunakan adalah...', o:['AutoCorrect.', 'Building Blocks Organizer.', 'Mail Merge.', 'Hyperlink.', 'Styles.'], a:'a', exp:'AutoCorrect berfungsi sebagai pintasan teks (shorthand) untuk efisiensi pengetikan.' },
+        { cat:'EXPERT', q:'Saat file naskah dinas mengalami kerusakan (corrupt) sehingga tidak bisa dibuka secara normal, langkah pakar untuk mengambil kembali teks mentah di dalamnya melalui Ms. Word adalah...', o:['Open with Notepad.', 'File > Open > Recover Text from Any File.', 'Instal ulang Word.', 'Ganti ekstensi ke .txt.', 'Hapus file temporary.'], a:'b', exp:'Recover Text from Any File adalah konverter internal Word untuk menyelamatkan teks dari file rusak.' },
+        { cat:'EXPERT', q:'Operator ingin membuat sistem otomatis di mana saat dokumen dibuka, muncul kotak dialog yang menanyakan "Nomor Telegram", dan jawaban yang diinput otomatis terisi di 10 posisi berbeda dalam dokumen tersebut. Fitur yang digunakan adalah...', o:['Mail Merge.', 'Fill-in Fields (Insert > Quick Parts > Field).', 'Find and Replace.', 'Bookmarks.', 'Macro.'], a:'b', exp:'Field Fill-in menciptakan interaksi otomatis saat dokumen pertama kali dimuat.' },
+        { cat:'EXPERT', q:'Dalam penyusunan draf regulasi, operator perlu membuat daftar istilah (Indeks) di halaman paling belakang yang mencantumkan kata-kata penting beserta nomor halamannya secara otomatis. Langkah pertamanya adalah...', o:['Ketik manual.', 'Menandai kata menggunakan "Mark Entry" (Alt+Shift+X).', 'Membuat Daftar Isi.', 'Menggunakan Hyperlink.', 'Memasukkan Cross-reference.'], a:'b', exp:'Mark Entry adalah proses pelabelan kata sebelum menghasilkan Indeks otomatis.' },
+        { cat:'EXPERT', q:'Staf administrasi ingin mengirimkan draf laporan tanpa menyertakan riwayat revisi, nama pemilik komputer, dan komentar tersembunyi demi keamanan data operasional. Fitur yang digunakan adalah...', o:['Document Inspector (File > Info > Check for Issues).', 'Restrict Access.', 'Encrypt Password.', 'Digital Signature.', 'Track Changes.'], a:'a', exp:'Document Inspector membersihkan metadata dan informasi sensitif dari properti dokumen.' },
+        { cat:'EXPERT', q:'Operator ingin merubah ribuan data angka di Word agar memiliki pemisah ribuan (titik) secara otomatis menggunakan logika pemrograman sederhana di dalam Word. Fitur ini memerlukan...', o:['WordArt.', 'VBA Macro.', 'Styles.', 'Mail Merge.', 'Themes.'], a:'b', exp:'VBA Macro digunakan untuk tugas otomatisasi yang membutuhkan logika pemrograman kompleks.' },
+        { cat:'EXPERT', q:'Pimpinan meminta agar draf naskah dinas memiliki nomor baris (line numbers) di sisi kiri kertas seperti pada dokumen hukum/persidangan. Menu ini berada pada...', o:['Home > Numbering.', 'Layout > Line Numbers.', 'Insert > Symbols.', 'View > Draft.', 'Review > Word Count.'], a:'b', exp:'Line Numbers memudahkan referensi baris dalam diskusi naskah hukum atau regulasi.' },
+        { cat:'EXPERT', q:'Saat melakukan Mail Merge, operator ingin agar hanya personel dengan pangkat "AKP" saja yang tercetak suratnya tanpa perlu menghapus data personel lain di Excel. Fitur yang digunakan adalah...', o:['Delete rows di Excel.', 'Filter pada "Edit Recipient List" di tab Mailings.', 'Sort by Name.', 'Highlight Merge Fields.', 'Update Labels.'], a:'b', exp:'Filter Recipient memungkinkan penyaringan data spesifik langsung dari dalam Word.' },
+        { cat:'EXPERT', q:'Operator ingin membuat teks yang jika diarahkan kursor (hover) akan muncul kotak penjelasan kecil (screentip) tentang istilah tersebut. Fitur yang digunakan adalah...', o:['Comments.', 'Hyperlink dengan ScreenTip.', 'Footnote.', 'Endnote.', 'Caption.'], a:'b', exp:'ScreenTip pada Hyperlink dapat memberikan informasi tambahan tanpa mengganggu teks utama.' },
+        { cat:'EXPERT', q:'Dalam laporan operasional, operator ingin menyisipkan objek yang jika diklik dua kali akan langsung membuka file PDF asli atau rekaman suara. Fitur yang digunakan adalah...', o:['Insert Picture.', 'Insert Object > Create from File (Display as icon).', 'Hyperlink.', 'Bookmark.', 'Quick Parts.'], a:'b', exp:'Insert Object memungkinkan penanaman (embedding) file format lain ke dalam dokumen Word.' },
+        { cat:'EXPERT', q:'Operator ingin mengatur agar jarak antar huruf (kerning) menjadi lebih rapat agar satu baris kalimat yang kepanjangan bisa muat tanpa merubah ukuran font. Pengaturannya ada di...', o:['Home > Paragraph > Spacing.', 'Home > Font > Advanced > Spacing (Expanded/Condensed).', 'Layout > Margins.', 'Design > Paragraph Spacing.', 'View > Zoom.'], a:'b', exp:'Font Advanced Spacing mengatur kerapatan antar karakter (tipografi).' },
+        { cat:'EXPERT', q:'Pimpinan meminta agar setiap kali kata "RAHASIA" diketik, Word otomatis memberikan warna merah tebal secara otomatis tanpa perlu diformat manual. Fitur ini dapat diatur melalui...', o:['AutoCorrect dengan Formatted Text.', 'Find and Replace.', 'Styles.', 'Themes.', 'Watermark.'], a:'a', exp:'AutoCorrect dapat menyimpan format teks (warna/bold) selain sekadar teks biasa.' },
+        { cat:'EXPERT', q:'Operator ingin membuat struktur organisasi yang besar. Agar draf teks daftar nama otomatis berubah menjadi kotak-kotak diagram organisasi, fitur yang digunakan adalah...', o:['Insert Shapes.', 'Convert Text to SmartArt.', 'Insert Table.', 'Text Box.', 'Icons.'], a:'b', exp:'SmartArt secara cerdas mengubah hierarki teks menjadi representasi visual diagram.' },
+        { cat:'EXPERT', q:'Staf administrasi ingin menyisipkan halaman dari dokumen Word lain, namun ingin agar format halaman asal (seperti margin dan orientasi) tetap terjaga di dokumen baru tersebut. Tekniknya adalah...', o:['Copy-Paste.', 'Insert > Object > Text from File.', 'Insert Section Break (Next Page) sebelum memasukkan dokumen.', 'Merge Documents.', 'Compare.'], a:'c', exp:'Section Break mengunci format halaman tertentu agar tidak terpengaruh oleh halaman lain.' },
+        { cat:'EXPERT', q:'Operator ingin membuat daftar pustaka otomatis yang menggunakan standar penulisan APA atau Harvard untuk laporan penelitian. Menu yang digunakan adalah...', o:['Insert Footnote.', 'References > Insert Citation & Bibliography.', 'Review > Research.', 'Home > Multilevel List.', 'Insert > Index.'], a:'b', exp:'Bibliography mengelola referensi sumber data secara otomatis sesuai standar akademik.' },
+        { cat:'EXPERT', q:'Dalam dokumen laporan yang sangat rahasia, operator ingin memberikan tanda tangan digital yang hanya sah jika menggunakan sertifikat elektronik dari otoritas resmi. Langkah ini dilakukan melalui...', o:['Insert Picture Signature.', 'File > Info > Protect Document > Add a Digital Signature.', 'Encrypt with Password.', 'Track Changes.', 'Mark as Final.'], a:'b', exp:'Add a Digital Signature menggunakan identitas kriptografi untuk menjamin keaslian dokumen.' },
+        { cat:'EXPERT', q:'Operator ingin merubah file Word menjadi halaman web (HTML) agar bisa diposting di portal internal instansi dengan tampilan yang tetap rapi. Menu yang dipilih adalah...', o:['Save as PDF.', 'File > Transform (Transform to Web Page).', 'Save as Plain Text.', 'Export to XML.', 'Save as Template.'], a:'b', exp:'Transform to Web Page menggunakan layanan Sway untuk mengubah dokumen menjadi microsite interaktif.' },
+        { cat:'EXPERT', q:'Pimpinan ingin agar setiap lampiran dalam laporan memiliki nomor halaman yang otomatis mengikuti nama lampirannya (misal: Lampiran A-1, Lampiran B-1). Teknik yang digunakan adalah...', o:['Ketik manual tiap halaman.', 'Page Number Format > Include chapter number.', 'Mail Merge.', 'Hyperlink.', 'Bookmarks.'], a:'b', exp:'Include chapter number memungkinkan penggabungan penomoran bab/lampiran ke nomor halaman.' },
+        { cat:'EXPERT', q:'Operator ingin menghapus semua gambar di dokumen setebal 200 halaman sekaligus tanpa menghapus teksnya. Teknik tercepat adalah menggunakan Find and Replace dengan kode khusus...', o:['^p', '^g', '^t', '^l', '^m'], a:'b', exp:'^g adalah kode Find untuk Graphics (gambar) di Ms. Word.' },
+        { cat:'EXPERT', q:'Saat menyusun draf anggaran, operator ingin agar angka di Word otomatis terjumlahkan seperti di Excel. Rumus yang dimasukkan pada sel tabel (Layout > Formula) adalah...', o:['=SUM(ABOVE)', '=TOTAL()', '=ADD(ALL)', '=COUNT(LEFT)', '=SUM(RIGHT)'], a:'a', exp:'=SUM(ABOVE) adalah fungsi dasar tabel Word untuk menjumlahkan angka di atasnya.' },
+        { cat:'EXPERT', q:'Pimpinan meminta agar dokumen rencana strategis diproteksi sehingga staf hanya bisa memberikan komentar saja tanpa bisa merubah satu kata pun. Pengaturan di Restrict Editing adalah...', o:['No changes (Read only).', 'Tracked changes.', 'Comments.', 'Filling in forms.', 'Mark as Final.'], a:'c', exp:'Mode Comments mengunci teks asli namun tetap mengizinkan input saran lewat panel komentar.' },
+        { cat:'EXPERT', q:'Operator ingin mengecek berapa kali kata "Tersangka" muncul dalam laporan tanpa perlu melakukan pencarian satu per satu. Cara tercepat adalah...', o:['Scroll manual.', 'Ctrl + F (Navigation Pane > Results).', 'Review > Word Count.', 'References > Index.', 'Mail Merge.'], a:'b', exp:'Navigation Pane memberikan statistik jumlah temuan kata secara instan.' },
+        { cat:'EXPERT', q:'Dalam penyusunan naskah dinas, operator ingin agar teks otomatis menyesuaikan ke margin kanan meskipun menggunakan font yang sangat lebar. Fitur untuk mengatur spasi antar kata agar baris tetap penuh (rata kiri-kanan) adalah...', o:['Justify.', 'Hyphenation (Layout > Hyphenation).', 'Line Spacing.', 'Kerning.', 'Orientation.'], a:'b', exp:'Hyphenation memotong kata di akhir baris agar distribusi spasi pada teks Justify lebih rata.' },
+        { cat:'EXPERT', q:'Operator ingin menyalin gaya (font, ukuran, warna) dari satu judul ke judul lain tanpa menyalin teksnya, namun ingin melakukannya berkali-kali untuk banyak judul sekaligus. Caranya adalah...', o:['Format Painter sekali klik.', 'Format Painter double-klik.', 'Ctrl+C lalu Ctrl+V.', 'Styles.', 'Copy-Paste Special.'], a:'b', exp:'Double-klik pada Format Painter mengunci fungsi tersebut agar bisa digunakan berulang kali.' },
+        { cat:'EXPERT', q:'Staf IT ingin melihat kode XML dasar yang menyusun sebuah file .docx untuk diperbaiki secara manual. Langkah pertamanya adalah...', o:['Buka via Wordpad.', 'Ganti ekstensi file dari .docx menjadi .zip.', 'Klik kanan > Open With Chrome.', 'Gunakan fitur Compare.', 'Gunakan Inspect Document.'], a:'b', exp:'File .docx sebenarnya adalah kumpulan file XML yang dikompresi dalam format ZIP.' },
+        { cat:'EXPERT', q:'Operator ingin menyisipkan catatan kaki (Footnote) yang penomorannya dimulai dari angka 1 lagi di setiap awal bab baru. Pengaturannya ada di...', o:['Insert Footnote.', 'Footnote and Endnote Dialog Box > Numbering > Restart each section.', 'Home > Numbering.', 'References > Table of Contents.', 'Layout > Breaks.'], a:'b', exp:'Restart each section memastikan urutan catatan kaki tidak berlanjut dari bab sebelumnya.' },
+        { cat:'EXPERT', q:'Pimpinan ingin agar file Word-nya tidak bisa dibuka di versi Word yang lebih lama dari tahun 2010 untuk menjaga fitur keamanan. Fitur pengecekannya adalah...', o:['Compatibility Checker.', 'Accessibility Checker.', 'Document Inspector.', 'Mark as Final.', 'Restrict Editing.'], a:'a', exp:'Compatibility Checker mendeteksi fitur yang akan hilang jika file dibuka di versi lama.' },
+        { cat:'EXPERT', q:'Operator ingin menyisipkan baris teks yang selalu muncul di setiap halaman kecuali pada halaman tertentu (misal: halaman yang berisi tabel penuh). Teknik yang digunakan adalah...', o:['Ketik manual.', 'Different First Page.', 'Different Odd & Even Pages.', 'Menyisipkan Section Break (Next Page) pada halaman tersebut.', 'Menyembunyikan Header.'], a:'d', exp:'Section Break memungkinkan sebuah halaman memiliki pengaturan Header/Footer yang berbeda total.' },
+        { cat:'EXPERT', q:'Operator ingin mencari semua teks yang berformat "Tebal (Bold)" dan mengubahnya menjadi "Tebal & Miring (Bold Italic)" sekaligus di seluruh dokumen. Fitur yang digunakan adalah...', o:['Ketik ulang.', 'Find and Replace > Format > Font.', 'Styles.', 'Format Painter.', 'Navigation Pane.'], a:'b', exp:'Find and Replace bisa mencari format tertentu (bukan hanya teks) dan menggantinya dengan format baru.' },
+        { cat:'EXPERT', q:'Dalam pembuatan kuesioner internal, operator ingin menyisipkan kotak teks (Text Box) yang secara otomatis membatasi jumlah karakter yang boleh diketik oleh pengisi. Fitur ini tersedia di...', o:['Home Tab.', 'Developer Tab > Legacy Forms > Text Form Field Options.', 'Insert Tab > Text Box.', 'Review Tab > Word Count.', 'Design Tab.'], a:'b', exp:'Legacy Forms pada Tab Developer memiliki opsi pembatasan jumlah karakter (Maximum length).' },
+        { cat:'EXPERT', q:'Operator ingin mencetak dokumen besar. Agar printer secara otomatis mengambil kertas dari "Tray 2" (kertas kuning) khusus untuk halaman sampul, dan "Tray 1" (kertas putih) untuk isi, pengaturannya ada di...', o:['Printer Properties.', 'Page Setup > Paper > First page / Other pages.', 'Layout > Breaks.', 'Insert > Blank Page.', 'Design > Themes.'], a:'b', exp:'Page Setup dapat memerintahkan printer mengambil kertas dari baki (tray) berbeda sesuai halaman.' },
+        { cat:'EXPERT', q:'Pimpinan meminta agar seluruh kutipan dalam draf naskah dinas menggunakan jenis huruf yang berbeda. Agar operator tidak merubahnya satu per satu, ia sebaiknya menggunakan...', o:['Copy-Paste.', 'Character Styles.', 'Paragraph Styles.', 'Thesaurus.', 'Find and Replace.'], a:'b', exp:'Character Styles menerapkan format pada kata/kalimat tertentu di dalam paragraf secara massal.' },
+        { cat:'EXPERT', q:'Operator ingin membuat shortcut keyboard kustom (misal: Ctrl+Alt+K) khusus untuk menjalankan perintah tertentu di Word. Pengaturannya ada di...', o:['File > Options > Customize Ribbon > Keyboard shortcuts: Customize.', 'Windows Settings.', 'Control Panel.', 'Review Tab.', 'View Tab.'], a:'a', exp:'Ms. Word mengizinkan pengguna membuat pintasan keyboard sendiri untuk perintah apapun.' },
+        { cat:'EXPERT', q:'Saat mengirim file laporan ke satuan atas, operator ingin menyisipkan properti "Status: Draft" atau "Status: Final" yang muncul di informasi file. Menu tersebut ada di...', o:['File > Info > Properties > Show All Properties.', 'Insert > Quick Parts > Document Property.', 'Review Tab.', 'Design Tab.', 'View Tab.'], a:'a', exp:'Properties menyimpan metadata status dan kategori dokumen secara formal.' },
+        { cat:'EXPERT', q:'Operator ingin membuat draf naskah dinas yang jika di-copy ke dokumen lain, temanya (warna dan font) otomatis berubah mengikuti dokumen tujuan. Pilihan paste-nya adalah...', o:['Keep Source Formatting.', 'Merge Formatting.', 'Keep Text Only.', 'Use Destination Styles.', 'Paste Link.'], a:'d', exp:'Use Destination Styles menyelaraskan teks yang disalin dengan aturan desain file baru.' },
+        { cat:'EXPERT', q:'Dalam dokumen laporan yang sangat rahasia, operator ingin mematikan fitur "Auto-Save" dan "Auto-Recover" agar draf tidak tersisa di cache komputer. Menu ini ada di...', o:['File > Options > Save.', 'Review Tab.', 'Developer Tab.', 'Control Panel.', 'Sistem BIOS.'], a:'a', exp:'Pengaturan penyimpanan otomatis dapat dinonaktifkan demi keamanan data yang sangat sensitif.' },
+        { cat:'EXPERT', q:'Operator ingin merubah ribuan kata "Kepolisian" menjadi "INSTANSI" namun hanya jika kata tersebut berformat huruf miring (Italic). Langkah Find-nya adalah...', o:['Find "Kepolisian" > Format > Font > Italic.', 'Cari manual.', 'Gunakan Navigation Pane.', 'Gunakan Track Changes.', 'Gunakan Watermark.'], a:'a', exp:'Find can be filtered by specific formatting like Italic or Underline.' },
+        { cat:'EXPERT', q:'Pimpinan ingin agar setiap halaman dokumen memiliki bingkai (border) yang jaraknya sangat mepet ke tepi kertas. Pengaturan jarak bingkai ini ada di...', o:['Design > Page Borders > Options > Measure from: Edge of paper.', 'Layout > Margins.', 'Insert > Shapes.', 'Home > Borders.', 'View > Gridlines.'], a:'a', exp:'Options pada Page Borders mengatur presisi posisi bingkai terhadap kertas atau teks.' },
+        { cat:'EXPERT', q:'Operator ingin menyisipkan simbol matematika yang sangat kompleks (seperti Integral atau Matriks) ke dalam laporan anggaran. Menu yang digunakan adalah...', o:['Insert > Symbol.', 'Insert > Equation.', 'Insert > Object.', 'Home > Font.', 'Design > Watermark.'], a:'b', exp:'Equation Editor dirancang khusus untuk pengetikan notasi ilmiah dan matematika rumit.' },
+        { cat:'EXPERT', q:'Saat menggunakan Mail Merge, operator ingin agar format uang (Rp) muncul otomatis di Word meskipun di Excel hanya berupa angka biasa. Kode switch yang digunakan pada field adalah...', o:['\\@', '\\# "Rp#.##0"', '\\*', '\\f', '\\b'], a:'b', exp:'Numeric Picture Switch (\\#) mengatur format tampilan angka pada Mail Merge.' },
+        { cat:'EXPERT', q:'Operator ingin membuat daftar isi yang hanya menampilkan Judul Bab saja, tanpa menampilkan Sub-Bab. Pengaturannya ada di...', o:['Ketik manual.', 'References > Table of Contents > Custom Table of Contents > Show levels: 1.', 'Home > Styles.', 'Layout > Breaks.', 'View > Navigation Pane.'], a:'b', exp:'Show levels menentukan seberapa dalam hirarki judul yang ditampilkan di Daftar Isi.' },
+        { cat:'EXPERT', q:'Operator ingin merubah semua teks di dokumen menjadi bahasa Inggris untuk keperluan surat internasional, namun ingin mengecek tata bahasanya secara profesional. Fitur yang digunakan adalah...', o:['Review > Translate.', 'Review > Spelling & Grammar (English).', 'Review > Thesaurus.', 'Review > Read Aloud.', 'Insert > Object.'], a:'b', exp:'Spelling & Grammar mengecek akurasi bahasa sesuai kamus internasional yang dipilih.' },
+        { cat:'EXPERT', q:'Dalam laporan operasional, operator ingin menyisipkan peta yang bisa dizoom dan digeser langsung di dalam Word. Teknik terbaik adalah...', o:['Paste as Image.', 'Insert > Object > Microsoft Map.', 'Hyperlink ke Google Maps.', 'Insert > Screenshot.', 'Insert > Icons.'], a:'b', exp:'Embedding Object memungkinkan interaksi terbatas dengan elemen dari aplikasi lain.' },
+        { cat:'EXPERT', q:'Operator ingin agar setiap baris teks memiliki nomor urut, namun nomor tersebut harus berhenti pada paragraf tertentu dan lanjut kembali di paragraf setelahnya. Fitur yang digunakan adalah...', o:['Numbering.', 'Line Numbers > Suppress for Current Paragraph.', 'Page Break.', 'Section Break.', 'Track Changes.'], a:'b', exp:'Suppress for Current Paragraph mengecualikan baris tertentu dari penghitungan Line Numbers.' },
+        { cat:'EXPERT', q:'Operator ingin membuat draf naskah dinas yang secara otomatis mengisi nama pimpinan berdasarkan tanggal hari ini. Hal ini memerlukan penggunaan fitur...', o:['Mail Merge.', 'VBA Macro dengan logika IF-THEN.', 'Find and Replace.', 'AutoCorrect.', 'Building Blocks.'], a:'b', exp:'VBA Macro mampu mengeksekusi logika kondisional (IF-THEN) di dalam dokumen.' },
+        { cat:'EXPERT', q:'Pimpinan meminta agar file laporan tidak bisa dikirim lewat email (diblokir oleh sistem Word). Fitur ini berkaitan dengan...', o:['Restrict Access (IRM - Information Rights Management).', 'Encrypt Password.', 'Mark as Final.', 'Digital Signature.', 'Compatibility Mode.'], a:'a', exp:'IRM (Information Rights Management) mengontrol izin distribusi dan penggunaan file secara mendalam.' },
+        { cat:'EXPERT', q:'Operator ingin merubah semua tabel di dokumen menjadi teks biasa yang dipisahkan oleh tanda koma secara otomatis. Fitur yang digunakan adalah...', o:['Ketik ulang.', 'Table Layout > Data > Convert to Text.', 'Delete Table.', 'Copy-Paste Special.', 'Clear All Formatting.'], a:'b', exp:'Convert to Text merubah struktur sel menjadi teks statis dengan pembatas khusus.' }
+    ];
+
+    function shuffleOptions() {
+        questions.forEach(q => {
+            const correctText = q.o[q.a.charCodeAt(0) - 97];
+            q.o.sort(() => Math.random() - 0.5);
+            q.a = String.fromCharCode(97 + q.o.indexOf(correctText));
+        });
+    }
+
+    let currentIdx = 0;
+    const expiredDate = "2028-07-01";
+
+    function startQuiz() {
+        const today = new Date().toISOString().split('T')[0];
+        if (today > expiredDate) { alert("Masa berlaku link telah berakhir."); return; }
+        const name = document.getElementById('userNameInput').value.trim();
+        if (!name) { alert("Masukkan Nama Lengkap!"); return; }
+        pesertaName = name;
+        document.getElementById('login-overlay').style.display = 'none';
+        
+        // Tetap urut agar mudah dipelajari per topik pakar
+        shuffleOptions();
+        initQuiz();
+    }
+
+    function initQuiz() {
+        const container = document.getElementById('soalContainer');
+        const grid = document.getElementById('gridNav');
+        container.innerHTML = "";
+        grid.innerHTML = "";
+        questions.forEach((s, i) => {
+            const div = document.createElement('div');
+            div.className = 'q-wrapper';
+            div.id = `q${i}`;
+            let opts = s.o.map((opt, idx) => {
+                const char = String.fromCharCode(97 + idx);
+                return `<label><input type="radio" name="ans${i}" value="${char}" onchange="hAns(${i})"> ${char.toUpperCase()}. ${opt}</label>`;
+            }).join('');
+            div.innerHTML = `<div class="q-text">${i+1}. ${s.q}</div><div class="options">${opts}</div>`;
+            container.appendChild(div);
+
+            const btn = document.createElement('button');
+            btn.id = `nav${i}`; btn.innerText = i + 1;
+            btn.onclick = () => jump(i);
+            grid.appendChild(btn);
+        });
+        showSoal(0);
+    }
+
+    function hAns(idx) {
+        document.getElementById(`nav${idx}`).classList.add('done');
+        if (currentIdx < questions.length - 1) setTimeout(() => { move(1); }, 400);
+    }
+
+    function showSoal(idx) {
+        document.querySelectorAll('.q-wrapper').forEach(el => el.classList.remove('active'));
+        const target = document.getElementById(`q${idx}`);
+        if(target) target.classList.add('active');
+        
+        document.querySelectorAll('.nav-grid button').forEach(el => el.classList.remove('current'));
+        const navBtn = document.getElementById(`nav${idx}`);
+        if(navBtn) navBtn.classList.add('current');
+        
+        document.getElementById('prevBtn').disabled = (idx === 0);
+        document.getElementById('nextBtn').innerText = (idx === questions.length - 1) ? "SELESAI" : "LANJUT";
+        currentIdx = idx;
+    }
+
+    function move(step) {
+        if (currentIdx === questions.length - 1 && step === 1) { finishQuiz(); return; }
+        showSoal(currentIdx + step);
+    }
+
+    function jump(idx) { showSoal(idx); }
+
+    function finishQuiz() {
+        if (!confirm("Kirim jawaban dan akhiri simulasi PAKAR?")) return;
+        let sc = 0;
+        const b = document.getElementById('rekapBody');
+        b.innerHTML = "";
+        questions.forEach((s, i) => {
+            const sel = document.querySelector(`input[name="ans${i}"]:checked`);
+            const u = sel ? sel.value : null;
+            const isC = (u === s.a); if (isC) sc++;
+            const uT = u ? s.o[u.charCodeAt(0) - 97] : "-";
+            const cT = s.o[s.a.charCodeAt(0) - 97];
+            const r = b.insertRow();
+            r.innerHTML = `<td>${i+1}</td><td><strong>URAIAN PAKAR:</strong> ${s.q}<br><small>Pilihan Anda: (${u?u.toUpperCase():'-'}) ${uT} | Kunci: (${s.a.toUpperCase()}) ${cT}<br><em>Analisis Teknis: ${s.exp}</em></small></td><td class="${isC?'status-benar':'status-salah'}">${isC?'BENAR':'SALAH'}</td>`;
+        });
+        const fS = (sc / questions.length) * 100;
+        document.getElementById('scoreText').innerText = fS.toFixed(0);
+        document.getElementById('displayUserName').innerText = pesertaName.toUpperCase();
+        document.getElementById('soalContainer').style.display = 'none';
+        document.getElementById('navFooter').style.display = 'none';
+        document.getElementById('result-area').style.display = 'block';
+        window.scrollTo(0,0);
+    }
+
+    function downloadPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.setFontSize(14);
+        doc.text("BERITA ACARA HASIL UJI KOMPUTER PAKAR (SERI 3)", 10, 15);
+        doc.setFontSize(10);
+        doc.text("PERSONA RESEARCH & CONSULTING", 10, 22);
+        doc.line(10, 25, 200, 25);
+        doc.text("Nama Peserta : " + pesertaName.toUpperCase(), 10, 35);
+        doc.text("Skor Pakar    : " + document.getElementById('scoreText').innerText + " / 100", 10, 42);
+        const rs = [];
+        questions.forEach((s, i) => {
+            const sel = document.querySelector(`input[name="ans${i}"]:checked`);
+            const isC = (sel && sel.value === s.a);
+            rs.push([i+1, s.q.substring(0, 80) + "...", isC ? "LULUS" : "GAGAL"]);
+        });
+        doc.autoTable({ startY: 50, head: [['No', 'Uraian Kasus Pakar', 'Hasil']], body: rs });
+        doc.save(`Hasil_PAKAR_WORD_S3_${pesertaName}.pdf`);
+    }
+</script>
+</body>
+</html>
